@@ -1,0 +1,3672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物流管家 v2.9 - 暗色指挥中心主题</title>
+<meta property="og:title" content="物流管家 — 智能物流渠道匹配">
+<meta property="og:description" content="上传订单底表，自动匹配最优物流渠道。支持多用户权限管理，适配燕文、云途、递四方等主流物流商。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://2a87a590e9dc4ec68fbe2ccdaadb9a4d.app.codebuddy.work">
+<meta property="og:site_name" content="物流管家">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="物流管家 — 智能物流渠道匹配">
+<meta name="twitter:description" content="上传订单底表，自动匹配最优物流渠道。支持多用户权限管理。">
+<meta name="description" content="物流管家 — 跨境电商智能物流渠道匹配工具，自动根据店铺、国家、SKU 匹配最优渠道。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238b3a3a'/><path d='M44 14 L20 30 L28 32 L24 46 L32 36 L40 38 L48 18 Z' fill='white'/></svg>">
+<script>
+  // ==================== LOCAL-ONLY CONFIG ====================
+  // 项目已完全脱离 Supabase，所有用户/规则/价卡均存储在浏览器 localStorage。
+  // 这是零后端依赖的单文件应用。
+</script>
+<style>
+  :root {
+    --sand: #050a14;
+    --sand-light: #0a1322;
+    --sand-dark: #0d1f33;
+    --red: #ff4d6d;
+    --red-light: rgba(255, 77, 109, 0.15);
+    --green: #00e5a0;
+    --green-light: rgba(0, 229, 160, 0.15);
+    --text: #e0f7ff;
+    --text-light: #8aa4b8;
+    --border: #1e3a5f;
+    --card: rgba(13, 31, 51, 0.82);
+    --accent: #00f0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(0, 240, 255, 0.06) 0%, transparent 35%),
+      radial-gradient(circle at 80% 70%, rgba(0, 229, 160, 0.05) 0%, transparent 35%),
+      linear-gradient(180deg, #050a14 0%, #08101f 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+  /* ====== HOME PAGE ====== */
+  .home-header {
+    text-align: center; padding: 60px 0 48px;
+  }
+  .home-header .logo {
+    width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(0,240,255,0.25), rgba(0,229,160,0.15));
+    border: 1px solid rgba(0,240,255,0.45);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    box-shadow: 0 0 30px rgba(0,240,255,0.25), inset 0 0 20px rgba(0,240,255,0.08);
+  }
+  .home-header h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 8px; text-shadow: 0 0 18px rgba(0,240,255,0.35); }
+  .home-header .subtitle { font-size: 15px; color: var(--text-light); }
+  .home-header .stats {
+    display: flex; justify-content: center; gap: 32px; margin-top: 24px;
+  }
+  .home-header .stats .item { text-align: center; }
+  .home-header .stats .val { font-size: 24px; font-weight: 700; color: var(--accent); text-shadow: 0 0 12px rgba(0,240,255,0.35); }
+  .home-header .stats .lbl { font-size: 12px; color: var(--text-light); }
+
+  .feature-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  @media (max-width: 600px) { .feature-grid { grid-template-columns: 1fr; } }
+
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 36px 28px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,240,255,0.5), transparent);
+  }
+  .feature-card:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0,240,255,0.15), 0 8px 30px rgba(0,0,0,0.35); border-color: var(--accent); }
+  .feature-card .fc-icon {
+    width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; font-size: 28px; margin-bottom: 20px;
+    border: 1px solid rgba(0,240,255,0.25);
+  }
+  .feature-card .fc-icon.match { background: rgba(0,240,255,0.12); color: var(--accent); }
+  .feature-card .fc-icon.rules { background: rgba(0,229,160,0.12); color: var(--green); }
+  .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .feature-card p { font-size: 13px; color: var(--text-light); line-height: 1.6; margin-bottom: 20px; }
+  .feature-card .arrow {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    color: var(--accent); transition: gap 0.2s;
+  }
+  .feature-card:hover .arrow { gap: 10px; }
+
+  /* ====== SUB PAGES ====== */
+  .sub-page { display: none; }
+  .sub-page.active { display: block; }
+
+  .page-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+  }
+  .back-btn {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; color: var(--text); transition: all 0.2s; flex-shrink: 0;
+    backdrop-filter: blur(6px);
+  }
+  .back-btn:hover { background: rgba(0,240,255,0.12); border-color: var(--accent); color: var(--accent); }
+  .page-header h1 { font-size: 22px; font-weight: 700; color: var(--accent); text-shadow: 0 0 14px rgba(0,240,255,0.3); }
+  .page-header .count { font-weight: 400; font-size: 13px; color: var(--text-light); margin-left: auto; }
+
+  /* Cards */
+/* v3.1 云途适配 - 2026-07-31 */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px; margin-bottom: 18px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,240,255,0.35), transparent);
+  }
+  .card h2 {
+    font-size: 16px; color: var(--accent); margin-bottom: 18px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Upload */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 44px 24px;
+    text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(10,19,34,0.6);
+  }
+  .upload-zone:hover, .upload-zone.drag-over { border-color: var(--accent); background: rgba(0,240,255,0.08); box-shadow: 0 0 24px rgba(0,240,255,0.12); }
+  .upload-zone .icon { font-size: 36px; margin-bottom: 10px; }
+  .upload-zone .text { font-size: 15px; color: var(--text-light); }
+  .upload-zone .hint { font-size: 12px; color: #5a7a94; margin-top: 6px; }
+  .upload-zone input { display: none; }
+
+  .file-info {
+    display: none; align-items: center; gap: 12px; padding: 12px 16px;
+    background: var(--green-light); border-radius: 8px; margin-bottom: 16px; font-size: 14px;
+    border: 1px solid rgba(0,229,160,0.25);
+  }
+  .file-info.show { display: flex; }
+  .file-info .name { font-weight: 600; color: var(--green); flex: 1; }
+  .file-info .remove { color: var(--red); cursor: pointer; font-size: 18px; line-height: 1; }
+
+  /* Table */
+  .table-wrap {
+    max-height: 420px; overflow: auto; border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 20px; display: none;
+  }
+  .table-wrap.show { display: block; }
+  #ruleTableWrap { max-height: 500px; display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table th {
+    background: linear-gradient(180deg, rgba(0,240,255,0.18), rgba(0,240,255,0.08));
+    color: var(--accent); padding: 10px 12px;
+    text-align: left; position: sticky; top: 0; font-weight: 600; white-space: nowrap;
+    border-bottom: 1px solid rgba(0,240,255,0.3); text-shadow: 0 0 8px rgba(0,240,255,0.25);
+  }
+  table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  table tr:nth-child(even) { background: rgba(10,19,34,0.45); }
+  table tr:hover { background: rgba(0,240,255,0.08); }
+  table .matched { background: rgba(0,229,160,0.18); font-weight: 600; color: var(--green); }
+  table .unmatched { background: rgba(255,77,109,0.12); color: #ff9eb0; }
+
+  /* Summary */
+  .summary { display: none; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .summary.show { display: grid; }
+  .stat {
+    text-align: center; padding: 16px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    backdrop-filter: blur(6px); box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .stat .num { font-size: 28px; font-weight: 700; color: var(--accent); text-shadow: 0 0 14px rgba(0,240,255,0.35); }
+  .stat .label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--red), #ff2a55); color: #fff; box-shadow: 0 0 16px rgba(255,77,109,0.3); }
+  .btn-primary:hover { background: linear-gradient(135deg, #ff6b85, #ff3d63); box-shadow: 0 0 22px rgba(255,77,109,0.45); }
+  .btn-primary:disabled { background: #3a2a35; color: #6b5e6e; cursor: not-allowed; box-shadow: none; }
+  .btn-outline { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  .btn-outline:hover { background: rgba(0,240,255,0.12); box-shadow: 0 0 18px rgba(0,240,255,0.2); }
+  .btn-outline:disabled { border-color: #3a4a5a; color: #5a6a7a; cursor: not-allowed; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 6px; }
+  .btn-add { background: linear-gradient(135deg, var(--green), #00c48b); color: #050a14; box-shadow: 0 0 16px rgba(0,229,160,0.3); }
+  .btn-add:hover { background: linear-gradient(135deg, #33ffbd, #00e5a0); box-shadow: 0 0 22px rgba(0,229,160,0.45); }
+  .btn-del { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  .btn-del:hover { background: var(--red-light); box-shadow: 0 0 14px rgba(255,77,109,0.2); }
+  .btn-edit { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-edit:hover { background: rgba(0,240,255,0.12); box-shadow: 0 0 14px rgba(0,240,255,0.18); }
+  .btn-save { background: linear-gradient(135deg, var(--green), #00c48b); color: #050a14; }
+  .btn-save:hover { background: linear-gradient(135deg, #33ffbd, #00e5a0); }
+
+  /* Form */
+  .form-row {
+    display: grid; grid-template-columns: 1fr 130px 120px 1.5fr auto;
+    gap: 10px; align-items: end; margin-bottom: 16px; padding: 16px;
+    background: rgba(10,19,34,0.6); border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 700px) { .form-row { grid-template-columns: 1fr 1fr; } }
+  .form-row .sku-line { display: flex; align-items: end; gap: 8px; grid-column: 1 / -1; margin-top: 4px; }
+  .form-row .sku-line > div { flex: 1; }
+  .form-row label { font-size: 12px; color: var(--text-light); display: block; margin-bottom: 4px; font-weight: 600; }
+  .form-row input, .form-row select {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 13px; background: rgba(5,10,20,0.65); color: var(--text); font-family: inherit;
+  }
+  .form-row input:focus, .form-row select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(0,240,255,0.15); }
+  .form-row .btn { white-space: nowrap; margin-top: 18px; }
+  .sku-hint { font-size: 11px; color: #5a7a94; margin-top: 4px; }
+
+  .search-bar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .search-bar input {
+    flex: 1; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 13px; background: rgba(5,10,20,0.65); color: var(--text); font-family: inherit;
+  }
+  .search-bar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(0,240,255,0.15); }
+  .search-bar select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: rgba(5,10,20,0.65); color: var(--text); font-family: inherit; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .tag-普货 { background: rgba(0,229,160,0.18); color: var(--green); border: 1px solid rgba(0,229,160,0.3); }
+  .tag-带电 { background: rgba(0,240,255,0.12); color: var(--accent); border: 1px solid rgba(0,240,255,0.3); }
+  .tag-液体 { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+
+  tr.editing td { background: rgba(0,240,255,0.1) !important; }
+  tr.editing input { width: 100%; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; font-family: inherit; background: rgba(5,10,20,0.8); color: var(--text); }
+  tr.editing select { padding: 4px 8px; border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; font-family: inherit; background: rgba(5,10,20,0.8); color: var(--text); }
+
+  /* ====== APP LAYOUT (Sidebar + Main) ====== */
+  body { padding: 0; }
+  .app-layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px; background: rgba(8,16,31,0.92); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.4);
+  }
+  .sidebar-brand {
+    display: flex; align-items: center; gap: 10px; padding: 20px 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand .plane-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(0,240,255,0.3), rgba(0,229,160,0.2));
+    border: 1px solid rgba(0,240,255,0.4);
+    display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 16px;
+    box-shadow: 0 0 14px rgba(0,240,255,0.25);
+  }
+  .sidebar-brand .brand-text { font-size: 16px; font-weight: 700; color: var(--text); }
+
+  .sidebar-nav { padding: 12px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text-light);
+    transition: all 0.2s;
+  }
+  .nav-item:hover { background: rgba(0,240,255,0.08); color: var(--accent); }
+  .nav-item.active { background: rgba(0,240,255,0.15); color: var(--accent); font-weight: 600; border: 1px solid rgba(0,240,255,0.35); }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-profile {
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; background: rgba(10,19,34,0.7);
+  }
+  .sidebar-profile .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), rgba(0,229,160,0.6));
+    color: #050a14; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(0,229,160,0.3);
+  }
+  .sidebar-profile .info { flex: 1; min-width: 0; }
+  .sidebar-profile .name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .sidebar-profile .role { font-size: 11px; color: var(--text-light); }
+
+  .main-area { flex: 1; margin-left: 220px; padding: 32px 40px; min-width: 0; }
+  .sub-page { display: none; }
+  .sub-page.active { display: block; }
+
+  /* Greeting */
+  .greeting { margin-bottom: 28px; }
+  .greeting h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 4px; text-shadow: 0 0 16px rgba(0,240,255,0.3); }
+  .greeting p { font-size: 13px; color: var(--text-light); }
+
+  /* Stat cards row */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  @media (max-width: 800px) { .stat-grid { grid-template-columns: 1fr; } }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px;
+    transition: all 0.2s; backdrop-filter: blur(6px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 0 20px rgba(0,240,255,0.12); }
+  .stat-card .stat-icon {
+    width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 22px; flex-shrink: 0;
+    border: 1px solid rgba(0,240,255,0.2);
+  }
+  .stat-card .stat-icon.red { background: rgba(255,77,109,0.12); color: var(--red); }
+  .stat-card .stat-icon.green { background: rgba(0,229,160,0.12); color: var(--green); }
+  .stat-card .stat-icon.accent { background: rgba(0,240,255,0.12); color: var(--accent); }
+  .stat-card .stat-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+  .stat-card .stat-num { font-size: 26px; font-weight: 700; color: var(--text); }
+  .stat-card .stat-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  /* Two-column panel */
+  .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px;
+    backdrop-filter: blur(6px); box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .panel-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .panel-title h3 { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .panel-title .more { font-size: 12px; color: var(--accent); cursor: pointer; }
+
+  /* Quick action cards (home) */
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .qa-card {
+    padding: 20px 16px; border-radius: 10px; cursor: pointer;
+    background: rgba(10,19,34,0.6); border: 1px solid var(--border);
+    transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+  }
+  .qa-card:hover { border-color: var(--accent); background: rgba(0,240,255,0.08); transform: translateY(-1px); box-shadow: 0 0 16px rgba(0,240,255,0.1); }
+  .qa-card .qa-icon {
+    width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; flex-shrink: 0;
+    border: 1px solid rgba(0,240,255,0.2);
+  }
+  .qa-card .qa-icon.red { background: rgba(255,77,109,0.12); color: var(--red); }
+  .qa-card .qa-icon.green { background: rgba(0,229,160,0.12); color: var(--green); }
+  .qa-card .qa-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .qa-card .qa-desc { font-size: 11px; color: var(--text-light); }
+
+  /* Activity list (home) */
+  .activity-list { }
+  .activity-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .activity-item:hover { background: rgba(0,240,255,0.06); border-radius: 6px; margin: 0 -8px; padding: 12px 8px; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item .act-icon {
+    width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; flex-shrink: 0;
+    border: 1px solid rgba(0,240,255,0.2);
+  }
+  .activity-item .act-icon.red { background: rgba(255,77,109,0.12); color: var(--red); }
+  .activity-item .act-icon.green { background: rgba(0,229,160,0.12); color: var(--green); }
+  .activity-item .act-icon.accent { background: rgba(0,240,255,0.12); color: var(--accent); }
+  .activity-item .act-text { flex: 1; min-width: 0; }
+  .activity-item .act-title { font-size: 13px; color: var(--text); }
+  .activity-item .act-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  .empty-tip { text-align: center; padding: 32px 16px; color: var(--text-light); font-size: 13px; }
+  .empty-tip .icon { font-size: 36px; margin-bottom: 8px; opacity: 0.5; }
+
+  /* ====== AUTH OVERLAY ====== */
+  .auth-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(0,240,255,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 70% 80%, rgba(0,229,160,0.06) 0%, transparent 40%),
+      var(--sand);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+  }
+  .auth-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 40px 36px; width: 360px; text-align: center;
+    box-shadow: 0 0 40px rgba(0,240,255,0.12), 0 12px 40px rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+  }
+  .auth-icon {
+    width: 56px; height: 56px; border-radius: 14px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, rgba(0,240,255,0.3), rgba(0,229,160,0.2));
+    border: 1px solid rgba(0,240,255,0.45);
+    display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 26px;
+    box-shadow: 0 0 20px rgba(0,240,255,0.25);
+  }
+  .auth-box h2 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .auth-box .sub { font-size: 13px; color: var(--text-light); margin-bottom: 24px; }
+  .auth-box input {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 14px; display: block; margin-bottom: 12px;
+    background: rgba(5,10,20,0.65); color: var(--text); font-family: inherit;
+  }
+  .auth-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 12px rgba(0,240,255,0.15); }
+  .auth-box .auth-btn {
+    width: 100%; padding: 10px; border-radius: 8px; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--accent), #00c8d6); color: #050a14; margin-top: 4px;
+    box-shadow: 0 0 18px rgba(0,240,255,0.3);
+  }
+  .auth-box .auth-btn:hover { opacity: 0.9; box-shadow: 0 0 26px rgba(0,240,255,0.45); }
+  .auth-box .auth-link { font-size: 12px; color: var(--accent); cursor: pointer; margin-top: 16px; display: inline-block; }
+  .auth-box .auth-link:hover { text-decoration: underline; }
+  .auth-error { font-size: 12px; color: #ff6b85; margin-bottom: 8px; min-height: 18px; }
+  .auth-success { font-size: 12px; color: var(--green); margin-bottom: 8px; min-height: 18px; }
+
+  /* ====== ADMIN PANEL ====== */
+  .user-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .user-table th, .user-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  .user-table th { background: rgba(0,240,255,0.08); color: var(--accent); font-weight: 600; }
+  .perm-switch { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 12px; cursor: pointer; color: var(--text-light); }
+  .perm-switch input { display: none; }
+  .perm-switch .slider {
+    position: relative; width: 28px; height: 16px; background: #3a4a5a;
+    border-radius: 16px; transition: 0.2s; flex-shrink: 0;
+  }
+  .perm-switch input:checked + .slider { background: var(--green); box-shadow: 0 0 10px rgba(0,229,160,0.4); }
+  .perm-switch .slider:before {
+    content: ''; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px;
+    background: var(--text); border-radius: 50%; transition: 0.2s;
+  }
+  .perm-switch input:checked + .slider:before { transform: translateX(12px); }
+  .perm-col { display: flex; flex-direction: column; gap: 4px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .status-dot.approved { background: var(--green); box-shadow: 0 0 6px rgba(0,229,160,0.5); }
+  .status-dot.pending { background: var(--accent); box-shadow: 0 0 6px rgba(0,240,255,0.5); }
+  .status-dot.rejected { background: var(--red); box-shadow: 0 0 6px rgba(255,77,109,0.5); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 10000; background: rgba(5,10,20,0.7);
+    display: flex; align-items: center; justify-content: center; display: none;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 420px; max-width: 90vw;
+    box-shadow: 0 0 40px rgba(0,240,255,0.12), 0 12px 40px rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+  }
+  .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 18px; color: var(--accent); }
+  .modal-box input, .modal-box select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; margin-bottom: 10px; font-family: inherit; background: rgba(5,10,20,0.65); color: var(--text);
+  }
+  .modal-box input:focus, .modal-box select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(0,240,255,0.15); }
+  .modal-box label { font-size: 12px; color: var(--text-light); display: block; margin-bottom: 4px; font-weight: 600; }
+  .modal-box .btn { margin: 4px; }
+  .modal-result {
+    background: var(--green-light); border-radius: 8px; padding: 12px; margin-top: 12px;
+    font-size: 13px; line-height: 1.8; display: none;
+  }
+  .modal-result.show { display: block; }
+  .modal-result code { background: rgba(5,10,20,0.65); padding: 2px 6px; border-radius: 4px; font-weight: 600; color: var(--accent); }
+
+  .footer-hint { text-align: center; font-size: 12px; color: #5a7a94; margin-top: 40px; }
+
+  /* ====== PRICE CARD PARSER ====== */
+  .parser-upload {
+    border: 2px dashed var(--border); border-radius: 12px; padding: 40px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    background: rgba(10,19,34,0.6); margin-bottom: 20px;
+  }
+  .parser-upload:hover { border-color: var(--accent); background: rgba(0,240,255,0.08); box-shadow: 0 0 24px rgba(0,240,255,0.12); }
+  .parser-upload .icon { font-size: 40px; margin-bottom: 10px; }
+  .parser-upload .text { font-size: 14px; color: var(--text); font-weight: 600; }
+  .parser-upload .sub { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+  .channel-group { margin-bottom: 16px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .channel-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    background: rgba(10,19,34,0.6); cursor: pointer; transition: background 0.2s;
+    user-select: none;
+  }
+  .channel-header:hover { background: rgba(0,240,255,0.08); }
+  .channel-header .ch-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 600; flex-shrink: 0; }
+  .channel-header .ch-badge.red { background: var(--red-light); color: var(--red); }
+  .channel-header .ch-badge.green { background: var(--green-light); color: var(--green); }
+  .channel-header .ch-badge.accent { background: rgba(0,240,255,0.12); color: var(--accent); }
+  .channel-header .ch-name { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+  .channel-header .ch-meta { font-size: 12px; color: var(--text-light); }
+  .channel-header .ch-arrow { color: var(--text-light); transition: transform 0.2s; font-size: 14px; }
+  .channel-header.expanded .ch-arrow { transform: rotate(90deg); }
+
+  .channel-body { display: none; padding: 0; }
+  .channel-body.show { display: block; }
+  .country-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .country-table th, .country-table td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  .country-table th { background: rgba(0,240,255,0.06); font-weight: 600; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .country-table tr:hover td { background: rgba(0,240,255,0.05); }
+  .country-table .ctry-flag { width: 28px; height: 20px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .price-tier { font-family: 'SF Mono', Monaco, monospace; font-size: 11px; color: var(--green); white-space: nowrap; }
+  .continent-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--red-light); color: var(--red); font-weight: 600; }
+
+  .parser-summary {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+  @media (max-width: 700px) { .parser-summary { grid-template-columns: 1fr 1fr; } }
+  .parser-stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+  .parser-stat .val { font-size: 24px; font-weight: 700; color: var(--accent); text-shadow: 0 0 12px rgba(0,240,255,0.3); }
+  .parser-stat .lbl { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+  .parser-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .parser-toolbar input[type="text"] {
+    flex: 1; min-width: 200px; padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; font-family: inherit; background: rgba(5,10,20,0.65); color: var(--text);
+  }
+  .parser-toolbar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(0,240,255,0.15); }
+
+  .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 16px; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text-light);
+    transition: all 0.15s;
+  }
+  .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-chip.active { background: linear-gradient(135deg, var(--accent), #00c8d6); color: #050a14; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<script>console.log('PAGE LOADED - JS WORKING'); document.body.setAttribute('data-js','loaded');</script>
+
+<!-- ====== AUTH OVERLAY ====== -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box" id="authBoxLogin">
+    <div class="auth-icon">✈</div>
+    <h2>物流管家</h2>
+    <div class="sub">登录您的账号</div>
+    <div class="auth-error" id="loginError"></div>
+    <input type="text" id="loginUsername" placeholder="用户名" autocomplete="off">
+    <div style="position:relative; margin-bottom:12px;">
+      <input type="password" id="loginPassword" placeholder="密码" autocomplete="off" style="margin-bottom:0; padding-right:60px;">
+      <label style="position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--text-light); cursor:pointer; display:flex; align-items:center; gap:4px;">
+        <input type="checkbox" onchange="document.getElementById('loginPassword').type=this.checked?'text':'password'"> 显示
+      </label>
+    </div>
+    <button class="auth-btn" onclick="try{doLogin()}catch(e){quickLogin()}">登 录</button>
+    <a class="auth-link" href="javascript:void(0)" onclick="showRegister()">没有账号？注册新账号</a>
+  </div>
+
+  <div class="auth-box" id="authBoxRegister" style="display:none;">
+    <div class="auth-icon">✈</div>
+    <h2>注册账号</h2>
+    <div class="sub">建议联系管理员直接创建账号</div>
+    <div class="auth-error" id="regError"></div>
+    <div class="auth-success" id="regSuccess"></div>
+    <input type="text" id="regUsername" placeholder="用户名">
+    <input type="text" id="regDisplay" placeholder="显示名称（如：张三）">
+    <input type="password" id="regPassword" placeholder="设置密码（至少6位）">
+    <input type="password" id="regPassword2" placeholder="确认密码">
+    <button class="auth-btn" onclick="doRegister()">提交注册申请</button>
+    <a class="auth-link" href="javascript:void(0)" onclick="showLogin()">← 返回登录</a>
+    <div style="font-size:11px; color:var(--accent); margin-top:12px; line-height:1.6; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.25); padding:10px; border-radius:8px;">
+      ⚠️ 注册数据存储在您当前的浏览器中<br>
+      请直接联系管理员手动创建账号（管理员可立即开通并分配权限）
+    </div>
+  </div>
+</div>
+
+<div class="app-layout" id="appLayout" style="display:none;">
+
+  <!-- ====== SIDEBAR ====== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="plane-icon">✈</div>
+      <div class="brand-text">物流管家</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="home" onclick="navigate('home')">
+        <span class="nav-icon">🏠</span><span>首页</span>
+      </div>
+      <div class="nav-item" data-page="match" onclick="navigate('match')">
+        <span class="nav-icon">📤</span><span>物流渠道匹配</span>
+      </div>
+      <div class="nav-item" data-page="rules" onclick="navigate('rules')">
+        <span class="nav-icon">⚙️</span><span>规则管理</span>
+      </div>
+      <div class="nav-item" data-page="parser" onclick="navigate('parser')">
+        <span class="nav-icon">📋</span><span>价卡解析</span>
+      </div>
+      <div class="nav-item" data-page="audit" onclick="navigate('audit')" id="navAudit">
+        <span class="nav-icon">💰</span><span>账单核对</span>
+      </div>
+    </nav>
+    <div class="sidebar-profile" onclick="navigate('admin')" style="cursor:pointer;" id="sidebarProfileGroup">
+      <div class="avatar">E</div>
+      <div class="info">
+        <div class="name" id="sidebarName">Echo</div>
+        <div class="role" id="sidebarRole">管理员</div>
+      </div>
+    </div>
+    <div style="padding:0 12px 12px;">
+      <div class="nav-item" data-page="admin" onclick="navigate('admin')" id="navAdmin" style="margin-top:4px; font-size:12px; color:var(--text-light);">
+        <span class="nav-icon">👥</span><span>用户管理 <span style="font-size:10px;color:var(--accent);" id="pendingBadge" hidden></span></span>
+      </div>
+      <div class="nav-item" onclick="doLogout()" style="font-size:12px; color:var(--text-light); margin-top:4px; cursor:pointer;">
+        <span class="nav-icon">🚪</span><span>退出登录</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====== MAIN AREA ====== -->
+  <div class="main-area">
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div class="sub-page active" id="page-home">
+    <div class="greeting">
+      <h1 id="greetingText">下午好, Echo</h1>
+      <p>欢迎回到物流管家，继续处理今天的订单匹配任务</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card" style="cursor:pointer;" onclick="navigate('audit')">
+        <div class="stat-icon red">💰</div>
+        <div>
+          <div class="stat-label">账单核对</div>
+          <div class="stat-num" id="homeAuditCards">—</div>
+          <div class="stat-sub">已加载价卡</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card" style="cursor:pointer;" onclick="navigate('rules')">
+        <div class="stat-icon red">✈</div>
+        <div>
+          <div class="stat-label">匹配规则</div>
+          <div class="stat-num" id="homeRuleCount">—</div>
+          <div class="stat-sub">已配置的总规则数</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="navigate('rules')">
+        <div class="stat-icon green">🏪</div>
+        <div>
+          <div class="stat-label">已配置店铺</div>
+          <div class="stat-num" id="homeShopCount">—</div>
+          <div class="stat-sub">覆盖独立店铺</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="navigate('rules')">
+        <div class="stat-icon accent">🌍</div>
+        <div>
+          <div class="stat-label">覆盖国家</div>
+          <div class="stat-num" id="homeCountryCount">—</div>
+          <div class="stat-sub">目标送达地区</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">
+          <h3>🚀 快速开始</h3>
+        </div>
+        <div class="quick-actions">
+          <div class="qa-card" onclick="navigate('match')">
+            <div class="qa-icon red">📤</div>
+            <div>
+              <div class="qa-title">物流渠道匹配</div>
+              <div class="qa-desc">上传底表 → 匹配 → 下载</div>
+            </div>
+          </div>
+          <div class="qa-card" onclick="navigate('rules')">
+            <div class="qa-icon green">⚙️</div>
+            <div>
+              <div class="qa-title">规则管理</div>
+              <div class="qa-desc">查看 / 新增 / 编辑 / 导入</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px; padding:16px; background:var(--sand-light); border-radius:10px; font-size:12px; color:var(--text-light); line-height:1.7;">
+          <div style="font-weight:600; color:var(--text); margin-bottom:6px;">💡 使用提示</div>
+          ① 底表 A-I 列：订单编号、交易编号、付款时间、店铺名、国家、SKU、商品名称、特殊属性、订单重量(g)<br>
+          ② 特殊属性含「液体」优先匹配液体渠道；含「带电池/带电」走带电渠道；空则按普货<br>
+          ③ 设置 SKU 关键词后，只有订单 SKU 包含关键词才命中（优先级最高）<br>
+          ④ 设置重量区间（如 0-200、201-2000）后，只有订单重量在区间内才命中<br>
+          ⑤ 所有规则自动保存到浏览器，换电脑需重新配置或导入备份
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h3>📊 规则概览</h3>
+          <span class="more" onclick="navigate('rules')">查看全部 →</span>
+        </div>
+        <div class="activity-list" id="rulePreviewList">
+          <div class="empty-tip"><div class="icon">📋</div>加载中...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 价卡概览 (新增) -->
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-title">
+        <h3>📦 价卡管理</h3>
+        <span class="more" onclick="navigate('parser')">打开价卡解析 →</span>
+      </div>
+      <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--text-light);">快速操作：</span>
+        <button class="btn btn-outline btn-sm" onclick="debugLoadCards()">🔄 重新加载物流商列表</button>
+        <button class="btn btn-add btn-sm" onclick="navigate('parser')">📤 上传新价卡</button>
+      </div>
+      <div class="activity-list" id="homeCardList">
+        <div class="empty-tip"><div class="icon">📦</div>加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MATCH PAGE ==================== -->
+  <div class="sub-page" id="page-match">
+    <div class="greeting">
+      <h1>📤 物流渠道匹配</h1>
+      <p>上传订单底表，自动匹配最优物流渠道，一键下载结果</p>
+    </div>
+
+    <div class="card">
+      <h2>① 上传底表</h2>
+      <div class="upload-zone" id="uploadZone">
+        <div class="icon">📎</div>
+        <div class="text">点击上传 或 拖拽 Excel 文件到此</div>
+        <div class="hint">支持 .xlsx / .xls，A-H列：订单编号、交易编号、付款时间、店铺名、国家、SKU、商品名称、特殊属性</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+      </div>
+      <div class="file-info" id="fileInfo">
+        <span>📄</span><span class="name" id="fileName"></span>
+        <span class="remove" id="fileRemove" title="移除" tabindex="0" role="button">✕</span>
+      </div>
+    </div>
+
+    <div class="card" id="previewCard" style="display:none;">
+      <h2>② 数据预览 <span class="count" id="rowCount"></span></h2>
+      <div class="table-wrap" id="tableWrap">
+        <table id="previewTable"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table>
+      </div>
+      <div class="summary" id="summary"></div>
+    </div>
+
+    <div class="card" id="actionCard" style="display:none;">
+      <h2>③ 匹配 & 下载</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnMatch" onclick="doMatch()">🔍 开始匹配</button>
+        <button class="btn btn-outline" id="btnDownload" onclick="doDownload()" disabled style="display:none;">⬇ 下载结果</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RULES PAGE ==================== -->
+  <div class="sub-page" id="page-rules">
+    <div class="greeting">
+      <h1>⚙️ 规则管理</h1>
+      <p>配置、管理和导入导出所有匹配规则</p>
+    </div>
+
+    <div class="card">
+      <h2>新增规则</h2>
+      <div class="form-row" id="addForm">
+        <div><label>店铺名</label><input type="text" id="addShop" placeholder="例：Danae-max裙子"></div>
+        <div><label>订单属性</label><select id="addType"><option value="普货">普货</option><option value="带电">带电</option><option value="液体">液体</option></select></div>
+        <div><label>目标国家</label><input type="text" id="addCountry" placeholder="例：美国"></div>
+        <div><label>重量区间 (g)</label>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="number" id="addWeightMin" placeholder="0" min="0" style="flex:1;">
+            <span style="color:var(--text-light);">~</span>
+            <input type="number" id="addWeightMax" placeholder="不限" min="0" style="flex:1;">
+            <span style="font-size:11px;color:var(--text-light);">g</span>
+          </div>
+        </div>
+        <div><label>匹配渠道</label><input type="text" id="addChannel" placeholder="例：联邮通服装专线"></div>
+        <button class="btn btn-add" onclick="addRule()">＋ 添加</button>
+        <div class="sku-line">
+          <div>
+            <label>SKU 包含（可选）</label>
+            <input type="text" id="addSku" placeholder="多个用逗号分隔，留空表示任意SKU">
+            <div class="sku-hint">💡 设置后，订单 SKU 包含任一关键词才匹配此规则（优先级最高）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>当前规则 <span id="ruleCount" style="font-size:13px;font-weight:400;color:var(--text-light);">共 0 条规则</span></h2>
+      <div class="search-bar">
+        <input type="text" id="ruleSearch" placeholder="🔍 搜索店铺 / 渠道..." oninput="renderRules()">
+        <select id="ruleTypeFilter" onchange="renderRules()">
+          <option value="">全部属性</option><option value="普货">普货</option><option value="带电">带电</option><option value="液体">液体</option>
+        </select>
+        <select id="ruleShopFilter" onchange="renderRules()" style="min-width:140px;">
+          <option value="">所有店铺</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-light);cursor:pointer;user-select:none;">
+          <input type="checkbox" id="ruleGroupByShop" onchange="renderRules()" style="margin:0;"> 按店铺分组
+        </label>
+      </div>
+      <div class="table-wrap" id="ruleTableWrap">
+        <table id="ruleTable">
+          <thead><tr>
+            <th style="width:14%;">店铺名</th><th style="width:6%;">属性</th><th style="width:8%;">国家</th><th style="width:10%;">重量(g)</th><th style="width:18%;">SKU 包含</th><th style="width:30%;">匹配渠道</th><th style="width:14%;">操作</th>
+          </tr></thead>
+          <tbody id="ruleBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-outline btn-sm" onclick="resetRules()">🔄 恢复默认</button>
+        <button class="btn btn-outline btn-sm" onclick="exportRules()">📤 导出规则</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">📋 下载导入模板</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('ruleImportInput').click()">📥 导入规则</button>
+        <input type="file" id="ruleImportInput" accept=".xlsx,.xls,.csv,.json" style="display:none;" onchange="importRules(this)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PAGE ==================== -->
+  <div class="sub-page" id="page-admin">
+    <div class="greeting">
+      <h1>👥 用户管理</h1>
+      <p>管理所有注册用户及其权限</p>
+    </div>
+
+    <div class="card">
+      <h2>用户列表 <span class="count" id="pendingUserCount"></span></h2>
+      <div style="margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-add btn-sm" onclick="showAddUserModal()" style="font-size:13px;">＋ 手动添加用户</button>
+        <span style="font-size:12px; color:var(--text-light);">💡 直接创建账号，分享用户名密码给对方即可（无需对方注册）</span>
+      </div>
+      <div class="table-wrap" style="display:block;max-height:600px;">
+        <table class="user-table" id="userTable">
+          <thead><tr>
+            <th>用户名</th><th>显示名</th><th>状态</th><th>权限</th><th>操作</th>
+          </tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>🔔 注册通知设置</h2>
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:12px;">非管理员提交注册申请时自动通知管理员。推荐用「Echo1 私聊云函数」直接私聊王爽；也可备选飞书群机器人发到群。</p>
+
+      <label style="font-size:13px; font-weight:600;">① Echo1 私聊云函数 URL（推荐，直接私聊王爽）</label>
+      <input type="text" id="funcUrl" placeholder="https://xxxx.edgeone.run/notify-register" style="margin:6px 0 10px; width:100%; box-sizing:border-box;">
+
+      <label style="font-size:13px; font-weight:600;">② 飞书群机器人 Webhook URL（备选，发到群）</label>
+      <input type="text" id="webhookUrl" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" style="margin:6px 0 10px; width:100%; box-sizing:border-box;">
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+        <button class="btn btn-add btn-sm" onclick="saveNotifySetting()">保存设置</button>
+        <button class="btn btn-outline btn-sm" onclick="testNotifySetting()">发送测试消息</button>
+      </div>
+      <div id="webhookSettingMsg" style="font-size:12px; min-height:18px;"></div>
+      <p style="font-size:12px; color:var(--text-light); margin-top:10px;">💡 私聊云函数由后端持有 Echo1 凭证，需部署 EdgeOne 云函数并配置 APP_ID / APP_SECRET / TARGET_OPEN_ID 三个环境变量。</p>
+    </div>
+
+    <div class="card" style="margin-top:16px; border-color: var(--red);">
+      <h2 style="color: var(--red);">⚠️ 危险操作（仅管理员可见）</h2>
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:12px;">以下操作不可恢复，请谨慎使用</p>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button class="btn btn-outline btn-sm" onclick="resetAllData()" style="border-color:var(--red); color:var(--red);">🔧 清空所有数据（恢复出厂）</button>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="addUserModal">
+      <div class="modal-box">
+        <h3>＋ 手动添加用户</h3>
+        <label>用户名</label>
+        <input type="text" id="modalUsername" placeholder="字母或数字，如：zhangsan">
+        <label>显示名称</label>
+        <input type="text" id="modalDisplay" placeholder="如：张三">
+        <label>初始密码</label>
+        <input type="text" id="modalPassword" placeholder="设置初始密码（至少6位）">
+        <label>权限</label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-viewRules" checked> 查看规则</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-addRules"> 添加规则</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-editRules"> 编辑规则</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-deleteRules"> 删除规则</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-importExport"> 导入导出</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-useMatch"> 使用匹配</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:400;"><input type="checkbox" id="modalPerm-download" checked> 下载结果</label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="hideAddUserModal()">取消</button>
+          <button class="btn btn-add btn-sm" onclick="doAddUser()">创建账号</button>
+        </div>
+        <div class="modal-result" id="modalResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARSER PAGE ==================== -->
+  <div class="sub-page" id="page-parser">
+    <div class="greeting">
+      <h1>📋 价卡解析</h1>
+      <p>导入物流商价卡 Excel，自动提取全部渠道、可达国家、价格阶梯</p>
+    </div>
+    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center;">
+<button class="btn btn-outline btn-sm" onclick="debugLoadCards()">
+        🔄 重新加载物流商列表
+      </button>
+      <span style="font-size: 11px; color: var(--text-light);">版本 v2.9 · 数据存储在浏览器本地 · 暗色指挥中心主题 · <a href="javascript:void(0)" onclick="navigate('admin')" style="color:var(--accent);text-decoration:none;">注册通知设置</a></span>
+    </div>
+    <div class="parser-upload" id="parserUpload" onclick="document.getElementById('parserFileInput').click()">
+      <div class="icon">📦</div>
+      <div class="text">点击或拖拽上传物流商价卡 Excel</div>
+      <div class="sub">支持 .xlsx / .xls 格式 · 自动识别 报价总目录 + 各渠道价卡</div>
+    </div>
+    <input type="file" id="parserFileInput" accept=".xlsx,.xls" style="display:none;" onchange="handleParserFile(this)">
+
+    <!-- Saved cards list (tab bar style) -->
+    <div id="savedCardsList" style="margin: 20px 0 8px;"></div>
+    <div class="parser-summary" id="parserSummary" style="display:none;">
+      <div class="parser-stat"><div class="val" id="parseTotalChannels">0</div><div class="lbl">渠道总数</div></div>
+      <div class="parser-stat"><div class="val" id="parseTotalCountries">0</div><div class="lbl">覆盖国家</div></div>
+      <div class="parser-stat"><div class="val" id="parseTotalCategories">0</div><div class="lbl">分类数</div></div>
+      <div class="parser-stat"><div class="val" id="parseFileName">—</div><div class="lbl">文件名</div></div>
+    </div>
+    <div class="parser-toolbar" id="parserToolbar" style="display:none;">
+      <div style="display:flex; gap:6px; margin-bottom:12px; background: rgba(10,19,34,0.8); border: 1px solid var(--border); padding: 4px; border-radius: 10px; width: fit-content;">
+        <button class="btn btn-sm" id="modeBtnSingle" onclick="setParserMode('single')" style="background: linear-gradient(135deg, var(--accent), #00c8d6); color: #050a14; border: 0; font-weight: 700;">📋 单物流商</button>
+        <button class="btn btn-sm btn-outline" id="modeBtnCross" onclick="setParserMode('cross')" style="border: 0; font-weight: 700; color: var(--text-light);">🌍 跨物流商查询</button>
+      </div>
+      <div style="display:flex; gap:6px; flex:1; min-width:200px;">
+        <input type="text" id="parserSearch" placeholder="🔍 输入国家或渠道名..." style="flex:1;" oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){doSearch();}">
+        <button class="btn btn-add btn-sm" onclick="doSearch()">🔍 搜索</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSearch()">清除</button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="expandAllChannels()">展开全部</button>
+      <button class="btn btn-outline btn-sm" onclick="collapseAllChannels()">折叠全部</button>
+      <button class="btn btn-add btn-sm" onclick="exportParserResult()">📤 导出表格</button>
+    </div>
+    <div id="crossProviderResults" style="display:none;"></div>
+    <div class="filter-chips" id="parserCategoryChips" style="display:none; margin-bottom: 16px;">
+      <span style="font-size:12px;color:var(--text-light);align-self:center;margin-right:4px;">筛选分类:</span>
+    </div>
+    <div id="parserResults"></div>
+  </div>
+
+  <!-- ==================== AUDIT PAGE ==================== -->
+  <div class="sub-page" id="page-audit">
+    <div class="greeting">
+      <h1>💰 账单核对</h1>
+      <p>上传物流账单 Excel，自动匹配价卡数据核对金额是否正确</p>
+    </div>
+
+    <!-- Step 1: Upload price card -->
+    <div class="card">
+      <h2>① 上传价卡（支持多个）</h2>
+      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-add btn-sm" onclick="document.getElementById('auditCardInput').click()">📤 上传价卡（可多选）</button>
+        <button class="btn btn-outline btn-sm" onclick="_auditCards=[]; refreshAuditCardSelect(); onAuditCardChange();">🗑 清空全部</button>
+        <select id="auditProviderFilter" onchange="filterCardsByProvider()" style="padding:6px 12px; border-radius:8px; border:1px solid var(--accent); background:rgba(0,240,255,0.12); color:var(--accent); font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 0 12px rgba(0,240,255,0.15);">
+          <option value="all" style="background:#0a1322;color:var(--text);">🗂 所有物流商</option>
+          <option value="燕文" style="background:#0a1322;color:var(--text);">✈ 燕文</option>
+          <option value="递四方" style="background:#0a1322;color:var(--text);">🚚 递四方</option>
+          <option value="云途" style="background:#0a1322;color:var(--text);">✈ 云途</option>
+          <option value="万邦" style="background:#0a1322;color:var(--text);">🚢 万邦</option>
+          <option value="顺友" style="background:#0a1322;color:var(--text);">✈ 顺友</option>
+          <option value="华翰" style="background:#0a1322;color:var(--text);">✈ 华翰</option>
+          <option value="合规" style="background:#0a1322;color:var(--text);">✈ 合规</option>
+          <option value="领讯" style="background:#0a1322;color:var(--text);">✈ 领讯</option>
+          <option value="急速" style="background:#0a1322;color:var(--text);">✈ 急速</option>
+        </select>
+        <span style="font-size:11px; color:var(--text-light);align-self:center;">文件名格式：2026.06.08-2026.06.29.xlsx（自动识别物流商）</span>
+      </div>
+      <input type="file" id="auditCardInput" accept=".xlsx,.xls" multiple style="display:none;" onchange="handleAuditCardFile(this)">
+      <div id="auditCardInfo" style="font-size:12px;color:var(--text-light);margin-top:4px;"></div>
+    </div>
+
+    <!-- Step 2: Upload bill -->
+    <div class="card">
+      <h2>② 上传账单</h2>
+      <div class="upload-zone" id="auditUploadZone" onclick="document.getElementById('auditFileInput').click()">
+        <div class="icon">📄</div>
+        <div class="text">点击上传物流账单 Excel</div>
+        <div class="sub">需包含：渠道、国家、计费时间、计费重量(kg)、合计金额</div>
+      </div>
+      <input type="file" id="auditFileInput" accept=".xlsx,.xls" style="display:none;" onchange="handleAuditBillFile(this)">
+      <div id="auditFileInfo" style="display:none;background:var(--green-light);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:14px;">
+        <span id="auditFileName" class="name"></span>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('auditFileInput').click()">更换</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Verify -->
+    <div id="auditActionBar" style="display:none;margin:16px 0;">
+      <button class="btn btn-add" onclick="runAudit()" style="font-size:16px;padding:12px 24px;">🔍 开始核对</button>
+      <button class="btn btn-outline" onclick="downloadAuditResult()" id="auditDownloadBtn" style="display:none;margin-left:8px;">📤 下载结果</button>
+      <button class="btn btn-outline" onclick="showAuditDebug()" style="margin-left:8px;">🛠 调试账单</button>
+    </div>
+    <div id="auditDebugBox" style="display:none;margin:8px 0;padding:12px 16px;background:var(--sand-light);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text);font-family:ui-monospace,monospace;white-space:pre-wrap;max-height:300px;overflow:auto;"></div>
+
+    <!-- Results -->
+    <div id="auditSummary" style="display:none;"></div>
+    <div class="table-wrap" id="auditTableWrap" style="display:none;">
+      <table id="auditTable">
+        <thead id="auditTableHead"><tr>
+          <th>行号</th><th>渠道</th><th>国家</th><th>计费时间</th><th>计费重量(kg)</th><th>账单金额</th><th>应计金额</th><th>差值</th><th>是否有问题</th>
+        </tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== AUTH SYSTEM ====================
+window.onerror = function(msg, url, line) { console.error('JS ERROR:', msg, url, line); };
+// Quick login helper - directly accessible even if later code fails
+window.quickLogin = function() {
+  var u = document.getElementById('loginUsername').value.trim();
+  var p = document.getElementById('loginPassword').value;
+  if (u === 'Echo' && p === 'echoadmin123') {
+    localStorage.setItem('logistics_match_session', JSON.stringify({username:'Echo',display:'Echo',role:'admin',perms:{viewRules:true,addRules:true,editRules:true,deleteRules:true,importExport:true,useMatch:true,download:true}}));
+    document.getElementById('authOverlay').style.display = 'none';
+    document.getElementById('appLayout').style.display = 'flex';
+    document.getElementById('sidebarName').textContent = 'Echo';
+    document.getElementById('sidebarRole').textContent = '管理员';
+    location.reload();
+  } else {
+    alert('用户名或密码错误');
+  }
+};
+
+const USERS_KEY = 'logistics_match_users';
+const SESSION_KEY = 'logistics_match_session';
+const WEBHOOK_KEY = 'logistics_match_webhook';
+const WEBHOOK_FUNC_KEY = 'logistics_match_webhook_func';
+
+const PERM_DEFS = [
+  {key:'viewRules',    label:'查看规则',  desc:'可以查看规则管理页面'},
+  {key:'addRules',     label:'添加规则',  desc:'可以新增匹配规则'},
+  {key:'editRules',    label:'编辑规则',  desc:'可以修改已有规则'},
+  {key:'deleteRules',  label:'删除规则',  desc:'可以删除规则'},
+  {key:'importExport', label:'导入导出',  desc:'可以导入和导出规则'},
+  {key:'useMatch',     label:'使用匹配',  desc:'可以上传底表并匹配'},
+  {key:'download',     label:'下载结果',  desc:'可以下载匹配结果Excel'},
+];
+
+const ALL_PERMS = PERM_DEFS.reduce((o, p) => (o[p.key]=true, o), {});
+
+function hash(s) { let h=0; for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;} return 'pw_'+Math.abs(h).toString(36); }
+
+// In-memory caches
+let _usersCache = [];
+let _rulesCache = [];
+let _dataLoaded = false;
+
+function _loadLocalUsersRaw() {
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+  } catch(e) { console.error('loadUsers local:', e); }
+  return [];
+}
+function _saveLocalUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  _usersCache = users;
+}
+function _initDefaultUsers() {
+  let users = _loadLocalUsersRaw();
+  if (users.length === 0) {
+    users = [{
+      id: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      username: 'Echo',
+      display: 'Echo',
+      pw_hash: hash('echoadmin123'),
+      role: 'admin',
+      perms: { ...ALL_PERMS },
+      status: 'approved'
+    }];
+    _saveLocalUsers(users);
+  }
+  return users;
+}
+
+async function loadUsersFromDB() {
+  _usersCache = _initDefaultUsers();
+  return _usersCache;
+}
+
+async function loadRulesFromDB() {
+  // 规则已完全本地存储，直接返回当前内存规则
+  return RULES || loadLocalRules();
+}
+
+// sync versions (use cache for rendering)
+function getUsers() { return _usersCache; }
+function saveUsers() { /* users 已存 localStorage，无需额外保存 */ }
+
+function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch(e) { return null; } }
+function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+function getCurrentUser() { return getSession(); }
+
+function showLogin() {
+  document.getElementById('authBoxLogin').style.display = 'block';
+  document.getElementById('authBoxRegister').style.display = 'none';
+  document.getElementById('regError').textContent = '';
+  document.getElementById('regSuccess').textContent = '';
+}
+function showRegister() {
+  document.getElementById('authBoxLogin').style.display = 'none';
+  document.getElementById('authBoxRegister').style.display = 'block';
+  document.getElementById('loginError').textContent = '';
+}
+
+async function doLogin() {
+  const uname = document.getElementById('loginUsername').value.trim();
+  const pwd = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  if (!uname || !pwd) { errEl.textContent = '请输入用户名和密码'; return; }
+  errEl.textContent = '登录中...';
+
+  // Local-only login
+  try {
+    const users = _initDefaultUsers();
+    const user = users.find(u => u.username === uname);
+    if (!user) { errEl.textContent = '用户不存在（尝试用 Echo / echoadmin123 登录）'; return; }
+    if (user.status === 'pending') { errEl.textContent = '账号正在审核中'; return; }
+    if (user.status === 'rejected') { errEl.textContent = '账号已被拒绝'; return; }
+    if (user.pw_hash !== hash(pwd)) { errEl.textContent = '密码错误'; return; }
+
+    const session = { username: user.username, display: user.display, role: user.role, perms: user.perms || {} };
+    saveSession(session);
+    document.getElementById('authOverlay').style.display = 'none';
+    document.getElementById('appLayout').style.display = 'flex';
+    document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
+    document.getElementById('sidebarName').textContent = user.display || user.username;
+    document.getElementById('sidebarRole').textContent = user.role === 'admin' ? '管理员' : '普通用户';
+    RULES = loadLocalRules();
+    updateGreeting(); updateHomeStats(); renderRulePreview();
+    if (user.role === 'admin') { refreshAdminPanel(); showPendingToastIfNeeded(); }
+    applyPermissions();
+    loadSavedPriceCards().catch(()=>{});
+  } catch(e) { errEl.textContent = '登录失败：' + e.message; }
+}
+
+function doLogout() {
+  if (!confirm('确定要退出登录吗？')) return;
+  clearSession();
+  document.getElementById('appLayout').style.display = 'none';
+  document.getElementById('authOverlay').style.display = 'flex';
+  showLogin();
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+function resetAllData() {
+  if (!confirm('⚠️ 确定要清空所有数据吗？\n将删除：所有用户、所有规则、所有设置\n（恢复出厂状态）')) return;
+  localStorage.removeItem(USERS_KEY);
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  alert('✅ 数据已清空，3秒后自动刷新...');
+  setTimeout(() => location.reload(), 1500);
+}
+
+function showAddUserModal() {
+  document.getElementById('addUserModal').classList.add('show');
+  document.getElementById('modalUsername').value = '';
+  document.getElementById('modalDisplay').value = '';
+  document.getElementById('modalPassword').value = '';
+  document.getElementById('modalResult').classList.remove('show');
+  document.getElementById('modalResult').innerHTML = '';
+  // Reset checkboxes
+  ['modalPerm-viewRules','modalPerm-addRules','modalPerm-editRules','modalPerm-deleteRules','modalPerm-importExport','modalPerm-useMatch','modalPerm-download'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.checked = (id === 'modalPerm-viewRules' || id === 'modalPerm-download');
+  });
+}
+
+function hideAddUserModal() {
+  document.getElementById('addUserModal').classList.remove('show');
+}
+
+async function doAddUser() {
+  const uname = document.getElementById('modalUsername').value.trim();
+  const display = document.getElementById('modalDisplay').value.trim();
+  const pwd = document.getElementById('modalPassword').value.trim();
+  if (!uname || !display) { alert('请填写用户名和显示名'); return; }
+  if (pwd.length < 6) { alert('密码至少6位'); return; }
+
+  const perms = {};
+  PERM_DEFS.forEach(p => { perms[p.key] = document.getElementById('modalPerm-'+p.key).checked; });
+
+  try {
+    const users = _initDefaultUsers();
+    if (users.some(u => u.username === uname)) { alert('用户名已存在'); return; }
+    const newUser = {
+      id: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      username: uname, display, pw_hash: hash(pwd), role: 'user', perms, status: 'approved'
+    };
+    _saveLocalUsers([...users, newUser]);
+    refreshAdminPanel();
+    const result = document.getElementById('modalResult');
+    result.classList.add('show');
+    result.innerHTML = `✅ 用户 <code>${escHtml(uname)}</code> 已创建<br>用户名：<code>${escHtml(uname)}</code><br>密码：<code>${escHtml(pwd)}</code><br>链接：<code>${window.location.href}</code><br><span style="font-size:11px;color:var(--green);">⬆ 本地浏览器存储</span>`;
+  } catch(e) { alert('创建失败：' + e.message); }
+}
+
+async function doRegister() {
+  const uname = document.getElementById('regUsername').value.trim();
+  const display = document.getElementById('regDisplay').value.trim();
+  const pwd = document.getElementById('regPassword').value;
+  const pwd2 = document.getElementById('regPassword2').value;
+  const errEl = document.getElementById('regError');
+  const okEl = document.getElementById('regSuccess');
+  errEl.textContent = ''; okEl.innerHTML = '';
+  if (!uname || !display || !pwd) { errEl.textContent = '请填写所有字段'; return; }
+  if (pwd.length < 6) { errEl.textContent = '密码至少6位'; return; }
+  if (pwd !== pwd2) { errEl.textContent = '两次密码不一致'; return; }
+
+  try {
+    const users = _initDefaultUsers();
+    if (users.some(u => u.username === uname)) { errEl.textContent = '用户名已被注册'; return; }
+
+    const hasAdmin = users.some(u => u.role === 'admin' && u.status === 'approved');
+    const isFirst = users.length === 0;
+    const autoApprove = isFirst || uname === 'Echo' || !hasAdmin;
+    const role = autoApprove ? 'admin' : 'user';
+    const status = autoApprove ? 'approved' : 'pending';
+    const perms = autoApprove ? { ...ALL_PERMS } : {};
+
+    const newUser = {
+      id: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      username: uname, display, pw_hash: hash(pwd), role, perms, status
+    };
+    _saveLocalUsers([...users, newUser]);
+    if (status === 'pending') {
+      notifyAdminOnRegister(newUser).catch(() => {});
+    }
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regDisplay').value = '';
+    document.getElementById('regPassword').value = '';
+    document.getElementById('regPassword2').value = '';
+    okEl.textContent = autoApprove ? '✅ 注册成功！已自动通过审核（管理员），请返回登录' : '✅ 注册申请已提交！请等待管理员审核后登录';
+  } catch(e) { errEl.textContent = '注册失败：' + e.message; }
+}
+
+function hasPerm(perm) {
+  const user = getCurrentUser();
+  if (!user) return false;
+  if (user.role === 'admin') return true; // admin has all perms
+  return user.perms && user.perms[perm] === true;
+}
+
+function applyPermissions() {
+  const user = getCurrentUser();
+  if (!user) return;
+  // The sidebar items and buttons visibility is controlled by hasPerm checks
+  // Match page buttons
+  document.getElementById('uploadZone').style.pointerEvents = hasPerm('useMatch') ? 'auto' : 'none';
+  document.getElementById('uploadZone').style.opacity = hasPerm('useMatch') ? '1' : '0.5';
+  document.getElementById('btnMatch').disabled = !hasPerm('useMatch');
+  document.getElementById('btnDownload').style.display = hasPerm('download') && matchedCount > 0 ? 'inline-block' : 'none';
+  // Rules page buttons
+  const navRule = document.querySelector('[data-page="rules"]');
+  if (navRule) navRule.style.display = hasPerm('viewRules') ? 'flex' : 'none';
+  // We'll control editing buttons in renderRules
+}
+
+// ==================== REGISTRATION NOTIFICATIONS ====================
+function getWebhookUrl() {
+  try { return localStorage.getItem(WEBHOOK_KEY) || ''; } catch(e) { return ''; }
+}
+function saveWebhookUrl(url) {
+  try { localStorage.setItem(WEBHOOK_KEY, url); } catch(e) {}
+}
+function getFuncUrl() {
+  try { return localStorage.getItem(WEBHOOK_FUNC_KEY) || ''; } catch(e) { return ''; }
+}
+function saveFuncUrl(url) {
+  try { localStorage.setItem(WEBHOOK_FUNC_KEY, url); } catch(e) {}
+}
+function isValidWebhookUrl(url) {
+  return /^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[a-zA-Z0-9_-]+/.test(url || '');
+}
+function isValidFuncUrl(url) {
+  return /^https:\/\/.+\/notify-register\/?$/.test(url || '');
+}
+
+async function sendFeishuText(webhookUrl, text) {
+  const res = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ msg_type: 'text', content: { text } })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || (data.code && data.code !== 0)) {
+    throw new Error(data.msg || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function saveNotifySetting() {
+  const webhookInput = document.getElementById('webhookUrl');
+  const funcInput = document.getElementById('funcUrl');
+  const msgEl = document.getElementById('webhookSettingMsg');
+  const webhookUrl = (webhookInput.value || '').trim();
+  const funcUrl = (funcInput.value || '').trim();
+  if (webhookUrl && !isValidWebhookUrl(webhookUrl)) {
+    msgEl.innerHTML = '<span style="color:var(--red);">❌ 群 Webhook 地址格式不正确，请输入 open.feishu.cn 的机器人 Webhook</span>';
+    return;
+  }
+  if (funcUrl && !isValidFuncUrl(funcUrl)) {
+    msgEl.innerHTML = '<span style="color:var(--red);">❌ 私聊云函数地址格式不正确，应以 /notify-register 结尾</span>';
+    return;
+  }
+  saveWebhookUrl(webhookUrl);
+  saveFuncUrl(funcUrl);
+  const has = [funcUrl ? '私聊云函数' : '', webhookUrl ? '群机器人' : ''].filter(Boolean).join(' + ');
+  msgEl.innerHTML = has
+    ? `<span style="color:var(--green);">✅ 已保存（${has}），注册申请将自动发送通知</span>`
+    : '<span style="color:var(--text-light);">已清空，不再发送注册通知</span>';
+}
+
+async function testNotifySetting() {
+  const msgEl = document.getElementById('webhookSettingMsg');
+  const funcUrl = getFuncUrl();
+  const webhookUrl = getWebhookUrl();
+  if (!funcUrl && !webhookUrl) { msgEl.innerHTML = '<span style="color:var(--red);">❌ 请先填写并保存任一通知地址</span>'; return; }
+  msgEl.innerHTML = '<span style="color:var(--accent);">发送中...</span>';
+  try {
+    if (funcUrl) {
+      const res = await fetch(funcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'TEST', display: '测试账号' })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      msgEl.innerHTML = '<span style="color:var(--green);">✅ 私聊云函数测试成功，请确认王爽收到</span>';
+      return;
+    }
+    await sendFeishuText(webhookUrl, `🔔 测试消息\n来自【物流管家】注册通知设置，若你看到这条消息，说明配置成功。`);
+    msgEl.innerHTML = '<span style="color:var(--green);">✅ 测试消息已发送，请去飞书群查看</span>';
+  } catch(e) {
+    msgEl.innerHTML = `<span style="color:var(--red);">❌ 发送失败：${escHtml(e.message || '未知错误')}</span>`;
+  }
+}
+
+async function notifyAdminOnRegister(newUser) {
+  if (!newUser) return;
+  const funcUrl = getFuncUrl();
+  if (funcUrl) {
+    try {
+      await fetch(funcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: newUser.username, display: newUser.display || newUser.username })
+      });
+      return;
+    } catch(e) { console.error('私聊云函数通知失败', e); }
+  }
+  const webhookUrl = getWebhookUrl();
+  if (webhookUrl) {
+    const now = new Date().toLocaleString('zh-CN');
+    const text = `🔔 有新的注册申请待审核\n用户名：${newUser.username}\n显示名：${newUser.display || newUser.username}\n申请时间：${now}\n请管理员登录物流管家 → 用户管理进行审核。\n<at user_id=\"ou_e638bf135850784e523002d7dd172d21\">王爽</at>`;
+    try { await sendFeishuText(webhookUrl, text); } catch(e) { console.error('Webhook通知失败', e); }
+  }
+}
+
+function showPendingToastIfNeeded() {
+  const user = getCurrentUser();
+  if (!user || user.role !== 'admin') return;
+  const users = _initDefaultUsers();
+  const pending = users.filter(u => u.status === 'pending');
+  if (!pending.length) return;
+  showGlobalToast(`⏳ 有 ${pending.length} 个用户注册申请待审核，请前往用户管理处理`, { bg: 'var(--accent)', duration: 6000 });
+}
+
+function showGlobalToast(message, opts) {
+  const options = opts || {};
+  let toast = document.getElementById('globalToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'globalToast';
+    toast.style.cssText = 'position:fixed;top:20px;right:20px;background:var(--green);color:#050a14;padding:14px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 0 24px rgba(0,229,160,0.35),0 6px 24px rgba(0,0,0,0.3);transition:opacity 0.3s,transform 0.3s;max-width:320px;line-height:1.5;pointer-events:none;transform:translateY(-10px);opacity:0;border:1px solid rgba(0,229,160,0.4);';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.style.background = options.bg || 'var(--green)';
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateY(0)';
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-10px)';
+  }, options.duration || 4000);
+}
+
+async function refreshAdminPanel() {
+  try {
+    const webhookInput = document.getElementById('webhookUrl');
+    if (webhookInput) webhookInput.value = getWebhookUrl();
+    const funcInput = document.getElementById('funcUrl');
+    if (funcInput) funcInput.value = getFuncUrl();
+    const users = _initDefaultUsers();
+    document.getElementById('pendingUserCount').textContent = `共 ${users.length} 个用户`;
+    const pending = users.filter(u => u.status === 'pending').length;
+    const badge = document.getElementById('pendingBadge');
+    if (pending) { badge.hidden = false; badge.textContent = `(${pending}待审)`; } else { badge.hidden = true; }
+
+    const body = document.getElementById('userTableBody');
+    body.innerHTML = users.map(u => {
+      const uidEsc = escHtml(String(u.id)).replace(/'/g, '&apos;');
+      const unameEsc = escHtml(u.username).replace(/'/g, '&apos;');
+      const permHTML = u.role === 'admin' ? '<span style="color:var(--green);font-weight:600;">全部权限</span>' :
+        PERM_DEFS.map(p => `<label class="perm-switch">
+          <input type="checkbox" ${(u.perms && u.perms[p.key])?'checked':''} onchange="toggleUserPerm('${uidEsc}','${p.key}',this.checked,'${unameEsc}')">
+          <span class="slider"></span><span style="margin-left:6px;">${p.label}</span></label>`).join('');
+      const actions = u.role === 'admin' ? '<span style="color:var(--text-light);">系统管理员</span>' : `
+        ${u.status==='pending' ? `<button class="btn btn-add btn-sm" onclick="approveUser('${uidEsc}','${unameEsc}')" style="margin-right:4px;">批准</button>
+        <button class="btn btn-del btn-sm" onclick="rejectUser('${uidEsc}','${unameEsc}')" style="margin-right:4px;">拒绝</button>` : ''}
+        <button class="btn btn-del btn-sm" onclick="deleteUser('${uidEsc}','${unameEsc}')">删除</button>`;
+      return `<tr>
+        <td>${escHtml(u.username)}</td><td>${escHtml(u.display)}</td>
+        <td><span class="status-dot ${u.status}"></span>${u.status==='approved'?'已批准':u.status==='pending'?'待审核':'已拒绝'}</td>
+        <td><div class="perm-col">${permHTML}</div></td>
+        <td style="white-space:nowrap;">${actions}</td></tr>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function toggleUserPerm(id, permKey, checked, username) {
+  const users = _initDefaultUsers();
+  const idx = users.findIndex(u => String(u.id) === String(id));
+  if (idx < 0) return;
+  const newPerms = { ...(users[idx].perms || {}), [permKey]: checked };
+  users[idx].perms = newPerms;
+  _saveLocalUsers(users);
+  const session = getCurrentUser();
+  if (session && session.username === username) { session.perms = newPerms; saveSession(session); applyPermissions(); }
+}
+
+async function approveUser(id, username) {
+  if (!confirm(`批准 ${username} 的注册申请？`)) return;
+  const users = _initDefaultUsers();
+  const idx = users.findIndex(u => String(u.id) === String(id));
+  if (idx >= 0) { users[idx].status = 'approved'; _saveLocalUsers(users); }
+  refreshAdminPanel();
+}
+async function rejectUser(id, username) {
+  if (!confirm(`拒绝 ${username} 的注册申请？`)) return;
+  const users = _initDefaultUsers();
+  const idx = users.findIndex(u => String(u.id) === String(id));
+  if (idx >= 0) { users[idx].status = 'rejected'; _saveLocalUsers(users); }
+  refreshAdminPanel();
+}
+async function deleteUser(id, username) {
+  if (!confirm(`确定永久删除用户 ${username}？`)) return;
+  const users = _initDefaultUsers().filter(u => String(u.id) !== String(id));
+  _saveLocalUsers(users);
+  refreshAdminPanel();
+}
+
+// ==================== RULES ENGINE ====================
+const STORAGE_KEY = 'logistics_match_rules';
+
+const DEFAULT_RULES = [
+  {shop:"Danae-max裙子", skus:[], orderType:"普货", country:"澳大利亚", channel:"傲飞国际快线YT_轻小件特惠普货"},
+  {shop:"Danae-max裙子", skus:[], orderType:"普货", country:"德国",    channel:"燕文服装专线-普货"},
+  {shop:"Danae-max裙子", skus:[], orderType:"普货", country:"加拿大",  channel:"联邮通经济挂号-普货"},
+  {shop:"Danae-max裙子", skus:[], orderType:"普货", country:"美国",    channel:"联邮通服装专线"},
+  {shop:"Danae-max裙子", skus:[], orderType:"普货", country:"英国",    channel:"联邮通服装专线"},
+  {shop:"Danae-max裙子", skus:[], orderType:"带电", country:"澳大利亚", channel:"傲飞国际快线YT_轻小件特惠带电"},
+  {shop:"Danae-max裙子", skus:[], orderType:"带电", country:"德国",    channel:"云途全球专线挂号（特惠带电）"},
+  {shop:"Danae-max裙子", skus:[], orderType:"带电", country:"加拿大",  channel:"云途全球专线挂号（特惠带电）"},
+  {shop:"Danae-max裙子", skus:[], orderType:"带电", country:"美国",    channel:"联邮通标准挂号-带电"},
+  {shop:"Danae-max裙子", skus:[], orderType:"带电", country:"英国",    channel:"云途全球专线挂号（特惠带电）"},
+  {shop:"Danae-max裙子", skus:[], orderType:"液体", country:"澳大利亚", channel:"云途全球化妆品类专线挂号"},
+  {shop:"Danae-max裙子", skus:[], orderType:"液体", country:"德国",    channel:"云途全球化妆品类专线挂号"},
+  {shop:"Danae-max裙子", skus:[], orderType:"液体", country:"加拿大",  channel:"云途全球化妆品类专线挂号"},
+  {shop:"Danae-max裙子", skus:[], orderType:"液体", country:"美国",    channel:"云途全球化妆品类专线挂号"},
+  {shop:"Danae-max裙子", skus:[], orderType:"液体", country:"英国",    channel:"云途全球化妆品类专线挂号"},
+];
+
+function getOrderType(attr) {
+  const a = (attr || '').trim();
+  if (a.includes('液体')) return '液体';
+  if (a.includes('带电池') || a.includes('带电')) return '带电';
+  return '普货';
+}
+
+let RULES = [];
+
+function saveRules(rules) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rules));
+  // 规则已完全本地存储，无需同步云端
+}
+
+function loadLocalRules() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length > 0) return p.map(r => ({...r, skus: r.skus || []})); }
+  } catch(e) {}
+  return DEFAULT_RULES;
+}
+
+// Check if a rule's skus match the order's SKU
+function skuMatches(ruleSkus, orderSku) {
+  if (!ruleSkus || ruleSkus.length === 0) return true; // no constraint
+  if (!orderSku) return false;
+  return ruleSkus.some(kw => orderSku.toLowerCase().includes(kw.toLowerCase().trim()));
+}
+
+function matchLogistics(shop, attribute, country, sku, weight) {
+  const s = (shop || '').trim(), c = (country || '').trim(), t = getOrderType(attribute);
+  const skuVal = (sku || '').trim();
+  const w = parseFloat(weight) || 0;
+  if (!s) return { channel: '未匹配→店铺名为空', matched: false };
+
+  // Helper: check if rule matches weight range
+  const weightMatch = (r) => {
+    const min = r.weightMin || 0;
+    const max = r.weightMax; // null = no upper limit
+    if (w < min) return false;
+    if (max !== null && max !== undefined && w > max) return false;
+    return true;
+  };
+
+  // Priority 1: SKU-specific rules (rules with skus that match this order)
+  const skuRules = RULES.filter(r => r.shop === s && r.orderType === t && r.country === c && weightMatch(r));
+  const skuMatch = skuRules.find(r => r.skus && r.skus.length > 0 && skuMatches(r.skus, skuVal));
+  if (skuMatch) return { channel: skuMatch.channel, matched: true, bySku: true };
+
+  // Priority 2: generic rules (rules with no SKU constraint)
+  const generic = skuRules.find(r => !r.skus || r.skus.length === 0);
+  if (generic) return { channel: generic.channel, matched: true, bySku: false };
+
+  // Fallback
+  const hasShop = RULES.some(r => r.shop === s);
+  if (!hasShop) return { channel: `未匹配→店铺「${s}」无规则`, matched: false };
+  return { channel: `未匹配→${s}×${t}×${c}无路由`, matched: false };
+}
+
+// ==================== STATE ====================
+let workbookData = null, rows = [], matchedCount = 0, unmatchedCount = 0, editingRuleIndex = -1;
+
+// ==================== RULES UI ====================
+function renderRules() {
+  console.log('[renderRules] RULES count:', RULES ? RULES.length : 'null', 'filtered will check...');
+  // Populate shop filter dropdown with unique shops
+  const shopFilterEl = document.getElementById('ruleShopFilter');
+  const currentShopVal = shopFilterEl.value;
+  const uniqueShops = [...new Set(RULES.map(r => r.shop))].sort();
+  shopFilterEl.innerHTML = '<option value="">所有店铺 (' + RULES.length + ')</option>' + uniqueShops.map(s => {
+    const count = RULES.filter(r => r.shop === s).length;
+    return `<option value="${escHtml(s)}" ${currentShopVal === s ? 'selected' : ''}>${escHtml(s)} (${count})</option>`;
+  }).join('');
+
+  const search = (document.getElementById('ruleSearch').value || '').trim().toLowerCase();
+  const typeFilter = document.getElementById('ruleTypeFilter').value;
+  const shopFilter = shopFilterEl.value;
+  let filtered = RULES;
+  if (search) filtered = filtered.filter(r =>
+    (r.shop||'').toLowerCase().includes(search) ||
+    (r.channel||'').toLowerCase().includes(search) ||
+    (r.country||'').toLowerCase().includes(search) ||
+    (r.skus||[]).some(s => s.toLowerCase().includes(search))
+  );
+  if (typeFilter) filtered = filtered.filter(r => r.orderType === typeFilter);
+  if (shopFilter) filtered = filtered.filter(r => r.shop === shopFilter);
+
+  const body = document.getElementById('ruleBody');
+  // Show active filter summary
+  const activeFilters = [];
+  if (search) activeFilters.push(`搜索「${search}」`);
+  if (typeFilter) activeFilters.push(`属性「${typeFilter}」`);
+  if (shopFilter) activeFilters.push(`店铺「${shopFilter}」`);
+  const filterSummary = activeFilters.length ?
+    `<div style="background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.25);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:8px;">
+       🔍 当前筛选：${activeFilters.join(' · ')}
+       <button onclick="clearRuleFilters()" style="margin-left:auto;background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600;">✕ 清除全部</button>
+     </div>` : '';
+
+  document.getElementById('ruleCount').textContent = `共 ${RULES.length} 条规则` + (filtered.length !== RULES.length ? `（已筛选 ${filtered.length} 条）` : '');
+  updateHomeStats();
+
+  // Show active filter banner above table
+  const tableWrap = document.getElementById('ruleTableWrap');
+  if (tableWrap && tableWrap.previousElementSibling && tableWrap.previousElementSibling.classList && tableWrap.previousElementSibling.classList.contains('filter-summary')) {
+    tableWrap.previousElementSibling.remove();
+  }
+  if (filterSummary && tableWrap) {
+    const banner = document.createElement('div');
+    banner.className = 'filter-summary';
+    banner.innerHTML = filterSummary;
+    tableWrap.parentNode.insertBefore(banner, tableWrap);
+  }
+
+  if (filtered.length === 0) {
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-light);">暂无匹配规则</td></tr>`;
+    return;
+  }
+
+  // Optional group by shop
+  const groupByShop = document.getElementById('ruleGroupByShop') && document.getElementById('ruleGroupByShop').checked;
+
+  const renderRow = (r, idx) => {
+    const skusStr = (r.skus && r.skus.length) ? r.skus.join(', ') : '';
+    const skuTag = skusStr ? `<span class="tag" style="background:rgba(0,240,255,0.12);color:var(--accent);border:1px solid rgba(0,240,255,0.25);" title="SKU 优先匹配">📦 ${escHtml(skusStr)}</span>` : '<span style="color:#5a7a94;">—</span>';
+    const wMin = r.weightMin || 0;
+    const wMax = r.weightMax;
+    const wStr = wMin === 0 && (wMax === null || wMax === undefined) ? '<span style="color:#5a7a94;">任意</span>' : `<span class="tag" style="background:rgba(0,229,160,0.12);color:var(--green);border:1px solid rgba(0,229,160,0.25);" title="重量区间">⚖️ ${wMin}-${wMax === null || wMax === undefined ? '+∞' : wMax}g</span>`;
+    if (editingRuleIndex === idx) {
+      return `<tr class="editing">
+        <td><input value="${escHtml(r.shop)}" id="editShop"></td>
+        <td><select id="editType"><option value="普货" ${r.orderType==='普货'?'selected':''}>普货</option><option value="带电" ${r.orderType==='带电'?'selected':''}>带电</option><option value="液体" ${r.orderType==='液体'?'selected':''}>液体</option></select></td>
+        <td><input value="${escHtml(r.country)}" id="editCountry"></td>
+        <td><div style="display:flex;gap:2px;"><input type="number" id="editWeightMin" value="${wMin}" placeholder="0" min="0" style="width:50px;"><input type="number" id="editWeightMax" value="${wMax===null||wMax===undefined?'':wMax}" placeholder="不限" min="0" style="width:50px;"></div></td>
+        <td><input value="${escHtml(skusStr)}" id="editSku" placeholder="多个用逗号分隔"></td>
+        <td><input value="${escHtml(r.channel)}" id="editChannel"></td>
+        <td><button class="btn btn-save btn-sm" onclick="saveEdit(${idx})">保存</button>
+            <button class="btn btn-del btn-sm" onclick="cancelEdit()" style="margin-left:4px;">取消</button></td></tr>`;
+    }
+    const editBtn = hasPerm('editRules') ? `<button class="btn btn-edit btn-sm" onclick="editRule(${idx})">编辑</button>` : '';
+    const delBtn = hasPerm('deleteRules') ? `<button class="btn btn-del btn-sm" onclick="deleteRule(${idx})" style="margin-left:4px;">删除</button>` : '';
+    const actions = (editBtn || delBtn) ? (editBtn + delBtn) : '<span style="font-size:11px;color:var(--text-light);">只读</span>';
+    return `<tr>
+      <td>${escHtml(r.shop)}</td><td><span class="tag tag-${r.orderType}">${r.orderType}</span></td>
+      <td>${escHtml(r.country)}</td><td>${wStr}</td>
+      <td>${skuTag}</td>
+      <td>${escHtml(r.channel)}</td>
+      <td>${actions}</td></tr>`;
+  };
+
+  if (groupByShop) {
+    const byShop = {};
+    filtered.forEach(r => { if (!byShop[r.shop]) byShop[r.shop] = []; byShop[r.shop].push(r); });
+    let html = '';
+    Object.keys(byShop).sort().forEach(shop => {
+      html += `<tr style="background:var(--sand-light);"><td colspan="6" style="font-weight:700;color:var(--text);">
+        🏪 ${escHtml(shop)} <span style="font-size:11px;font-weight:400;color:var(--text-light);">· ${byShop[shop].length} 条规则</span>
+      </td></tr>`;
+      html += byShop[shop].map(r => renderRow(r, RULES.indexOf(r))).join('');
+    });
+    console.log('[renderRules] groupByShop=true, body html length:', html.length, 'rows:', html.split('</tr>').length - 1);
+    body.innerHTML = html;
+  } else {
+    const rowsHtml = filtered.map(r => renderRow(r, RULES.indexOf(r))).join('');
+    console.log('[renderRules] groupByShop=false, body html length:', rowsHtml.length, 'rows:', rowsHtml.split('</tr>').length - 1, 'filtered count:', filtered.length);
+    body.innerHTML = rowsHtml;
+  }
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function addRule() {
+  if (!hasPerm('addRules')) { alert('您没有添加规则的权限，请联系管理员'); return; }
+  const shop = document.getElementById('addShop').value.trim(), type = document.getElementById('addType').value;
+  const country = document.getElementById('addCountry').value.trim(), channel = document.getElementById('addChannel').value.trim();
+  const skus = document.getElementById('addSku').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const weightMin = parseInt(document.getElementById('addWeightMin').value) || 0;
+  const weightMax = parseInt(document.getElementById('addWeightMax').value) || null;
+  if (!shop || !country || !channel) { alert('请填写完整'); return; }
+  if (RULES.find(r => r.shop === shop && r.orderType === type && r.country === country && (r.weightMin||0) === weightMin && (r.weightMax||null) === weightMax && JSON.stringify(r.skus||[]) === JSON.stringify(skus))) { alert('已存在相同规则'); return; }
+  RULES.push({shop, orderType: type, country, channel, skus, weightMin, weightMax}); saveRules(RULES);
+  document.getElementById('addShop').value = ''; document.getElementById('addCountry').value = '';
+  document.getElementById('addChannel').value = ''; document.getElementById('addSku').value = '';
+  document.getElementById('addWeightMin').value = ''; document.getElementById('addWeightMax').value = '';
+  renderRules();
+}
+function editRule(idx) { if (!hasPerm('editRules')) { alert('您没有编辑规则的权限'); return; } editingRuleIndex = idx; renderRules(); }
+function cancelEdit() { editingRuleIndex = -1; renderRules(); }
+function saveEdit(idx) {
+  const shop = document.getElementById('editShop').value.trim(), type = document.getElementById('editType').value;
+  const country = document.getElementById('editCountry').value.trim(), channel = document.getElementById('editChannel').value.trim();
+  const skus = document.getElementById('editSku').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const weightMin = parseInt(document.getElementById('editWeightMin').value) || 0;
+  const weightMax = parseInt(document.getElementById('editWeightMax').value) || null;
+  if (!shop || !country || !channel) { alert('所有字段必填'); return; }
+  if (RULES.find((r,i) => i !== idx && r.shop === shop && r.orderType === type && r.country === country && (r.weightMin||0) === weightMin && (r.weightMax||null) === weightMax && JSON.stringify(r.skus||[]) === JSON.stringify(skus))) { alert('已存在相同规则'); return; }
+  RULES[idx] = {shop, orderType: type, country, channel, skus, weightMin, weightMax}; saveRules(RULES); editingRuleIndex = -1; renderRules();
+}
+function deleteRule(idx) { if (!hasPerm('deleteRules')) { alert('您没有删除规则的权限'); return; } if (confirm(`确定删除？${RULES[idx].shop} × ${RULES[idx].orderType} × ${RULES[idx].country}`)) { RULES.splice(idx,1); saveRules(RULES); editingRuleIndex=-1; renderRules(); } }
+function resetRules() { if (confirm('恢复默认规则将覆盖所有自定义修改，确定？')) { RULES=[...DEFAULT_RULES]; saveRules(RULES); editingRuleIndex=-1; renderRules(); alert('✅ 已恢复默认规则（' + RULES.length + '条）'); } }
+function exportRules() { if (!hasPerm('importExport')) { alert('您没有导入导出规则的权限'); return; } const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(RULES,null,2)],{type:'application/json'})); a.download='物流匹配规则备份.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+
+function downloadTemplate() { if (!hasPerm('importExport')) { alert('您没有此权限'); return; }
+  // Generate Excel template with headers + example rows + current rules
+  const header = ['店铺名', '订单属性', '目标国家', '重量最小(g)', '重量最大(g,留空不限)', 'SKU包含', '匹配渠道'];
+  const examples = [
+    ['示例-请删除本行', '普货', '美国', 0, 200, 'Dress-A,Dress-B', '示例渠道-轻货'],
+    ['示例-请删除本行', '普货', '美国', 201, '', '', '示例渠道-重货'],
+    ['说明：SKU 包含可留空；多个关键词用英文逗号分隔；重量最大留空表示不限', '', '', '', '', '', ''],
+  ];
+  // Add all current rules for reference
+  const current = RULES.map(r => [
+    r.shop,
+    r.orderType,
+    r.country,
+    r.weightMin || 0,
+    r.weightMax === null || r.weightMax === undefined ? '' : r.weightMax,
+    (r.skus || []).join(','),
+    r.channel
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet([header, ...examples, ...current]);
+  ws['!cols'] = [{wch:22}, {wch:10}, {wch:12}, {wch:12}, {wch:14}, {wch:28}, {wch:36}];
+
+  // Add some style hints via cell comments won't work in basic XLSX, so we'll just add a header note
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '规则导入模板');
+  XLSX.writeFile(wb, '物流匹配规则_导入模板.xlsx');
+}
+
+function importRules(input) {
+  if (!hasPerm('importExport')) { alert('您没有导入规则的权限'); input.value=''; return; }
+  const f = input.files[0];
+  if (!f) return;
+  const lower = f.name.toLowerCase();
+
+  if (lower.endsWith('.json')) {
+    const r = new FileReader();
+    r.onload = function(e) {
+      try {
+        const d = JSON.parse(e.target.result);
+        if (!Array.isArray(d)) throw new Error('JSON 格式错误');
+        if (!confirm(`即将导入 ${d.length} 条规则（替换全部），确定继续？`)) return;
+        RULES = d.map(x => ({...x, skus: x.skus || []}));
+        saveRules(RULES); editingRuleIndex = -1; renderRules();
+        alert(`✅ 成功导入 ${RULES.length} 条规则`);
+      } catch (err) { alert('导入失败：' + err.message); }
+    };
+    r.readAsText(f);
+  } else if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) {
+    const r = new FileReader();
+    r.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        if (json.length < 2) throw new Error('文件为空');
+
+        // Detect header row (skip example rows by looking for 店铺名 in first row)
+        let startIdx = 0;
+        for (let i = 0; i < Math.min(3, json.length); i++) {
+          if (String(json[i][0] || '').trim() === '店铺名') { startIdx = i; break; }
+        }
+        const rowsParsed = [];
+        for (let i = startIdx + 1; i < json.length; i++) {
+          const row = json[i];
+          const shop = String(row[0] || '').trim();
+          const type = String(row[1] || '').trim();
+          const country = String(row[2] || '').trim();
+          const weightMin = parseInt(row[3]) || 0;
+          const weightMax = (row[4] === '' || row[4] === null || row[4] === undefined) ? null : (parseInt(row[4]) || null);
+          const skuRaw = String(row[5] || '').trim();
+          const channel = String(row[6] || '').trim();
+          if (!shop && !type && !country && !channel) continue;
+          if (shop.includes('示例') || shop.includes('说明')) continue;
+          if (!shop || !type || !country || !channel) {
+            if (!confirm(`第 ${i+1} 行缺少必填字段（店铺名/属性/国家/渠道），是否跳过？`)) return;
+            continue;
+          }
+          if (!['普货','带电','液体'].includes(type)) {
+            if (!confirm(`第 ${i+1} 行属性「${type}」不在可选项（普货/带电/液体），是否跳过？`)) return;
+            continue;
+          }
+          const skus = skuRaw ? skuRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [];
+          rowsParsed.push({shop, orderType: type, country, skus, channel, weightMin, weightMax});
+        }
+
+        if (rowsParsed.length === 0) throw new Error('未解析到有效规则行');
+        if (!confirm(`即将导入 ${rowsParsed.length} 条规则（追加到现有 ${RULES.length} 条之后），确定继续？`)) return;
+        RULES = [...RULES, ...rowsParsed];
+        saveRules(RULES); editingRuleIndex = -1; renderRules();
+        alert(`✅ 成功导入 ${rowsParsed.length} 条规则`);
+      } catch (err) { alert('导入失败：' + err.message); }
+    };
+    r.readAsArrayBuffer(f);
+  } else {
+    alert('不支持的文件格式，请使用 .xlsx / .xls / .csv / .json');
+  }
+  input.value = '';
+}
+
+// ==================== FILE UPLOAD ====================
+const uploadZone = document.getElementById('uploadZone'), fileInput = document.getElementById('fileInput');
+const fileInfo = document.getElementById('fileInfo'), fileName = document.getElementById('fileName'), fileRemove = document.getElementById('fileRemove');
+
+if (uploadZone) {
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+}
+if (fileInput) fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
+if (fileRemove) {
+  fileRemove.addEventListener('click', () => resetAll());
+  fileRemove.addEventListener('keydown', e => { if (e.key === 'Enter') resetAll(); });
+}
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      workbookData = XLSX.read(data, { type: 'array' });
+      const sheet = workbookData.Sheets[workbookData.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (json.length < 2) { alert('文件至少需要表头和一行数据'); return; }
+        headers = json[0].map(h => String(h).trim());
+        const cm = {
+          orderId: headers.findIndex(h => h.includes('订单编号')), txnId: headers.findIndex(h => h.includes('交易编号')),
+          payTime: headers.findIndex(h => h.includes('付款时间')), shop: headers.findIndex(h => h.includes('店铺名')),
+          country: headers.findIndex(h => h.includes('国家')), sku: headers.findIndex(h => h === 'SKU' || h.includes('SKU')),
+          product: headers.findIndex(h => h.includes('商品名称') || h.includes('订单商品名称')), attr: headers.findIndex(h => h.includes('特殊属性')),
+          weight: headers.findIndex(h => h.includes('重量') || h.includes('weight')),
+        };
+        rows = [];
+        for (let i = 1; i < json.length; i++) {
+          const row = json[i]; if (!row || row.every(c => c === '' || c === undefined)) continue;
+          const weightVal = cm.weight >= 0 ? parseFloat(String(row[cm.weight]||'').replace(/[^\d.]/g, '')) || 0 : 0;
+          rows.push({ orderId: String(row[cm.orderId]||''), txnId: String(row[cm.txnId]||''), payTime: String(row[cm.payTime]||''), shop: String(row[cm.shop]||'').trim(), country: String(row[cm.country]||'').trim(), sku: String(row[cm.sku]||''), product: String(row[cm.product]||''), attr: String(row[cm.attr]||'').trim(), weight: weightVal, channel: '' });
+        }
+      if (rows.length === 0) { alert('未解析到有效数据行'); return; }
+      fileName.textContent = file.name + ` (${rows.length} 行)`; fileInfo.classList.add('show');
+      document.getElementById('previewCard').style.display = 'block';
+      document.getElementById('actionCard').style.display = 'block';
+      renderPreview(); resetResult();
+    } catch (err) { alert('文件解析失败：' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ==================== PREVIEW ====================
+function renderPreview() {
+  const tableWrap = document.getElementById('tableWrap'); tableWrap.classList.add('show');
+  document.getElementById('rowCount').textContent = `共 ${rows.length} 条`;
+  const cols = ['订单编号','交易编号','付款时间','店铺名','国家','SKU','商品名称','特殊属性','重量(g)','物流渠道'];
+  const keys = ['orderId','txnId','payTime','shop','country','sku','product','attr','weight','channel'];
+  document.getElementById('previewHead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  const previewRows = rows.slice(0, 20);
+  document.getElementById('previewBody').innerHTML = previewRows.map(r =>
+    '<tr>' + keys.map(k => { let cls = ''; if (k === 'channel' && r.channel) cls = r.channel.startsWith('未匹配') ? 'unmatched' : 'matched'; return `<td class="${cls}">${escHtml(r[k] || '')}</td>`; }).join('') + '</tr>'
+  ).join('') + (rows.length > 20 ? `<tr><td colspan="10" style="text-align:center;color:var(--text-light);padding:12px;">... 仅显示前 20 行，共 ${rows.length} 行</td></tr>` : '');
+}
+// ==================== MATCH & DOWNLOAD ====================
+function doMatch() {
+  if (!hasPerm('useMatch')) { alert('您没有使用匹配功能的权限，请联系管理员'); return; }
+  if (rows.length === 0) { alert('请先上传底表'); return; }
+  matchedCount = 0; unmatchedCount = 0;
+  rows.forEach(r => { const result = matchLogistics(r.shop, r.attr, r.country, r.sku, r.weight); r.channel = result.channel; if (result.matched) matchedCount++; else unmatchedCount++; });
+  document.getElementById('summary').classList.add('show');
+  document.getElementById('summary').innerHTML = `<div class="stat"><div class="num">${rows.length}</div><div class="label">总订单数</div></div><div class="stat"><div class="num" style="color:var(--green)">${matchedCount}</div><div class="label">已匹配</div></div><div class="stat"><div class="num" style="color:var(--accent)">${unmatchedCount}</div><div class="label">未匹配</div></div>`;
+  const btnDownload = document.getElementById('btnDownload'); btnDownload.style.display = 'inline-block'; btnDownload.disabled = false;
+  renderPreview(); document.getElementById('previewCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function doDownload() {
+  if (!hasPerm('download')) { alert('您没有下载结果的权限'); return; }
+  if (rows.length === 0) return;
+  const output = [['订单编号','交易编号','付款时间','店铺名','国家','SKU','订单商品名称','特殊属性','重量(g)','物流渠道']];
+  rows.forEach(r => output.push([r.orderId, r.txnId, r.payTime, r.shop, r.country, r.sku, r.product, r.attr, r.weight, r.channel]));
+  const ws = XLSX.utils.aoa_to_sheet(output);
+  ws['!cols'] = [{wch:25},{wch:25},{wch:20},{wch:22},{wch:14},{wch:20},{wch:30},{wch:14},{wch:35}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '匹配结果');
+  const now = new Date(); XLSX.writeFile(wb, `物流匹配结果_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}.xlsx`);
+}
+
+function resetAll() {
+  rows = []; headers = []; workbookData = null; matchedCount = 0; unmatchedCount = 0;
+  fileInput.value = ''; fileInfo.classList.remove('show');
+  document.getElementById('previewCard').style.display = 'none';
+  document.getElementById('actionCard').style.display = 'none';
+  document.getElementById('tableWrap').classList.remove('show');
+  document.getElementById('summary').classList.remove('show');
+  document.getElementById('btnDownload').style.display = 'none'; document.getElementById('btnDownload').disabled = true;
+}
+function resetResult() {
+  rows.forEach(r => r.channel = ''); matchedCount = 0; unmatchedCount = 0;
+  document.getElementById('summary').classList.remove('show');
+  document.getElementById('btnDownload').style.display = 'none'; document.getElementById('btnDownload').disabled = true;
+}
+</script>
+
+<script>
+// ==================== NAVIGATION ====================
+function getTimeBasedGreeting() {
+  const h = new Date().getHours();
+  if (h < 6) return '凌晨好';
+  if (h < 12) return '上午好';
+  if (h < 14) return '中午好';
+  if (h < 18) return '下午好';
+  return '晚上好';
+}
+
+function updateGreeting() {
+  const el = document.getElementById('greetingText');
+  if (el) el.textContent = 'Hi！' + (getSession()?.display || 'Echo');
+}
+
+function navigate(page) {
+  document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById(`page-${page}`);
+  const navEl = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (pageEl) pageEl.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (page === 'home') { updateHomeStats(); renderRulePreview(); renderHomeCardList(); }
+  if (page === 'rules') { renderRules(); applyRulePermUI(); }
+  if (page === 'admin') { refreshAdminPanel(); applyPermissions(); }
+  if (page === 'parser') { loadSavedPriceCards(); }
+  if (page === 'audit') { refreshAuditCardSelect(); }
+  window.scrollTo(0, 0);
+}
+
+function applyRulePermUI() {
+  const addForm = document.getElementById('addForm');
+  if (addForm) addForm.style.display = hasPerm('addRules') ? '' : 'none';
+  // Hide action buttons
+  const canReset = hasPerm('addRules');
+  const canImportExport = hasPerm('importExport');
+  const btns = document.querySelectorAll('#page-rules .btn');
+  // We'll hide via CSS class approach: add class to card
+}
+
+function updateHomeStats() {
+  const shops = new Set(RULES.map(r => r.shop));
+  const countries = new Set(RULES.map(r => r.country));
+  document.getElementById('homeRuleCount').textContent = RULES.length;
+  document.getElementById('homeShopCount').textContent = shops.size;
+  document.getElementById('homeCountryCount').textContent = countries.size;
+}
+
+function clearRuleFilters() {
+  document.getElementById('ruleSearch').value = '';
+  document.getElementById('ruleTypeFilter').value = '';
+  document.getElementById('ruleShopFilter').value = '';
+  const cb = document.getElementById('ruleGroupByShop');
+  if (cb) cb.checked = false;
+  renderRules();
+}
+
+function renderRulePreview() {
+  const el = document.getElementById('rulePreviewList');
+  if (!el) return;
+  if (RULES.length === 0) {
+    el.innerHTML = `<div class="empty-tip"><div class="icon">📋</div>暂无规则，请先添加</div>`;
+    return;
+  }
+  // Group by shop and show counts
+  const shopMap = {};
+  RULES.forEach(r => {
+    if (!shopMap[r.shop]) shopMap[r.shop] = {count: 0, typeCount: {普货:0, 带电:0, 液体:0}};
+    shopMap[r.shop].count++;
+    shopMap[r.shop].typeCount[r.orderType] = (shopMap[r.shop].typeCount[r.orderType] || 0) + 1;
+  });
+  const items = Object.entries(shopMap).slice(0, 6).map(([shop, info], i) => {
+    const icons = ['red', 'green', 'accent'];
+    const tagStr = ['普货','带电','液体'].filter(t => info.typeCount[t]).map(t => `${t} ${info.typeCount[t]}`).join(' · ');
+    return `<div class="activity-item" style="cursor:pointer;" onclick="navigate('rules'); document.getElementById('ruleSearch').value='${escHtml(shop)}'; renderRules();" title="点击查看此店铺的规则">
+      <div class="act-icon ${icons[i%3]}">🏪</div>
+      <div class="act-text">
+        <div class="act-title">${escHtml(shop)}</div>
+        <div class="act-meta">${info.count} 条规则 · ${tagStr}</div>
+      </div>
+      <span style="color:var(--text-light); font-size:14px;">›</span>
+    </div>`;
+  }).join('');
+  el.innerHTML = items + (Object.keys(shopMap).length > 6 ? `<div class="empty-tip" style="padding:12px;">... 共 ${RULES.length} 条规则</div>` : '');
+}
+
+function renderHomeCardList() {
+  const el = document.getElementById('homeCardList');
+  if (!el) return;
+  if (!_savedCards || _savedCards.length === 0) {
+    el.innerHTML = `<div class="empty-tip"><div class="icon">📦</div><div style="font-size:13px;color:var(--text);">还没有保存任何价卡</div><div style="font-size:11px;margin-top:4px;">点击右上角「打开价卡解析」上传</div></div>`;
+    return;
+  }
+  const total = _savedCards.length;
+  const totalChannels = _savedCards.reduce((sum, c) => sum + (c.data && c.data.channels ? c.data.channels.length : 0), 0);
+  const items = _savedCards.map(c => {
+    const channelCount = c.data && c.data.channels ? c.data.channels.length : 0;
+    const countryCount = c.data && c.data.channels ? new Set(c.data.channels.flatMap(ch => (ch.countries||[]).map(co => co.name))).size : 0;
+    return `<div class="activity-item" style="cursor:pointer;" onclick="navigate('parser'); setTimeout(() => loadSavedCard(${c.id}), 100);" title="点击进入查看">
+      <div class="act-icon red">📦</div>
+      <div class="act-text">
+        <div class="act-title">${escHtml(c.provider)}</div>
+        <div class="act-meta">${channelCount} 渠道 · ${countryCount} 国家</div>
+      </div>
+      <span style="color:var(--text-light); font-size:14px;">›</span>
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div style="background:var(--green-light); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:12px; color:var(--green);">
+      📦 共 ${total} 个物流商 · ${totalChannels} 个渠道
+    </div>
+    ${items}
+  `;
+}
+
+// ==================== PRICE CARD PARSER ====================
+let _parsedData = null; // { provider, categories: [], channels: [] }
+let _savedCards = []; // [{id, provider, data, created_at}]
+
+// ==================== LOCAL STORAGE (price cards) ====================
+// Supabase 项目已失效(NXDOMAIN)，价卡改存浏览器本地，零后端依赖。
+const LS_KEY = 'logi_price_cards_v1';
+function lsLoadCards() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch(e) {
+    console.warn('lsLoadCards error', e);
+    return [];
+  }
+}
+function lsSaveCards(arr) {
+  // localStorage 约 5MB 上限，超限给出明确提示
+  localStorage.setItem(LS_KEY, JSON.stringify(arr));
+}
+function lsNewId() {
+  return 'lc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+}
+// ============================================================
+
+function handleParserFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const parsed = await parsePriceCard(wb, f.name);
+
+      // Save to localStorage (insert or update) — 不再依赖已失效的 Supabase
+      const existing = _savedCards.find(c => c.provider === parsed.provider);
+      try {
+        const cards = lsLoadCards();
+        if (existing) {
+          const idx = cards.findIndex(c => c.id === existing.id);
+          if (idx >= 0) cards[idx] = { ...cards[idx], data: parsed, created_at: new Date().toISOString() };
+        } else {
+          cards.push({ id: lsNewId(), provider: parsed.provider, data: parsed, created_at: new Date().toISOString() });
+        }
+        lsSaveCards(cards);
+      } catch(saveErr) {
+        console.error('Save error:', saveErr);
+        alert('⚠️ 保存到本地失败：' + saveErr.message + '\n\n数据仍然在浏览器中显示，但未能持久保存，刷新后会丢失。\n\n（本地存储一般上限约 5MB，价卡过大可能超限）');
+        _parsedData = parsed;
+        renderParserResults(_parsedData);
+        return;
+      }
+      await loadSavedPriceCards();
+      _parsedData = parsed;
+      renderParserResults(_parsedData);
+
+      // Show auto-dismissing toast
+      let toast = document.getElementById('parserToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'parserToast';
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:opacity 0.3s;text-align:center;max-width:90vw;pointer-events:none;';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = '\u2705 ' + parsed.provider + ' \u89e3\u6790\u5b8c\u6210 \u00b7 ' + parsed.channels.length + ' \u4e2a\u6e20\u9053 \u00b7 \u70b9\u51fb\u4e0b\u65b9\u5361\u7247\u5207\u6362\u7269\u6d41\u5546';
+      toast.style.opacity = '1';
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(function(){ toast.style.opacity = '0'; }, 4000);
+    } catch(err) {
+      alert('\u89e3\u6790\u5931\u8d25\uff1a' + err.message);
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(f);
+  input.value = '';
+}
+
+async function loadSavedPriceCards() {
+  const container = document.getElementById('savedCardsList');
+  if (container && !container.innerHTML) {
+    container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-light);font-size:12px;">⏳ 加载中...</div>';
+  }
+  try {
+    _savedCards = lsLoadCards();
+    renderSavedCardsList();
+    if (_savedCards.length > 0 && !_parsedData) {
+      loadSavedCard(_savedCards[0].id);
+    }
+  } catch(e) {
+    console.error('Load saved cards:', e);
+    if (container) container.innerHTML = '<div style="background:rgba(255,77,109,0.12);border:1px solid rgba(255,77,109,0.35);border-radius:8px;padding:12px;color:var(--red);font-size:12px;">⚠️ 加载失败：' + e.message + '</div>';
+  }
+}
+
+async function debugLoadCards() {
+  try {
+    _savedCards = lsLoadCards();
+    renderSavedCardsList();
+    if (_savedCards.length === 0) {
+      alert('本地共有 0 条价卡记录\n\n请上传价卡 Excel 文件，解析后会自动保存到浏览器本地。\n\n（数据只存在当前浏览器，换电脑/清缓存会丢失）');
+    } else {
+      const list = _savedCards.map(d => {
+        const cc = d.data && d.data.channels ? d.data.channels.length : 0;
+        const countries = d.data && d.data.channels && d.data.channels[0] && d.data.channels[0].countries ? d.data.channels[0].countries.length : 0;
+        const firstCountry = countries > 0 ? (d.data.channels[0].countries[0]?.name || '') : '';
+        const longFlag = firstCountry.length > 30 ? ' ⚠️含长字符串(需重新上传)' : '';
+        return '· ' + d.provider + ' (' + cc + '渠道, 首渠道' + countries + '国家)' + longFlag;
+      }).join('\n');
+      alert('本地共有 ' + _savedCards.length + ' 条：\n' + list + '\n\n如果看到 ⚠️含长字符串 → 请删除该条并重新上传');
+    }
+  } catch(e) {
+    alert('查询失败：' + e.message);
+  }
+}
+
+function renderSavedCardsList() {
+  const container = document.getElementById('savedCardsList');
+  if (!container) return;
+  if (_savedCards.length === 0) {
+    container.innerHTML = `<div style="background: var(--sand-light); border: 1px dashed var(--border); border-radius: 8px; padding: 12px 16px; font-size: 12px; color: var(--text-light); text-align: center;">
+      \u23f3 \u5c1a\u672a\u4fdd\u5b58\u4efb\u4f55\u6d41\u5546\u5546\u00b7\u4e0a\u4f20\u5b8c\u6210\u540e\u81ea\u52a8\u51fa\u73b0\u5728\u8fd9\u91cc
+    </div>`;
+    return;
+  }
+  const total = _savedCards.length;
+  const tabsHTML = _savedCards.map(c => {
+    const isActive = _parsedData && _parsedData.provider === c.provider;
+    const channelCount = c.data.channels ? c.data.channels.length : 0;
+    return `<div class="saved-card-wrap" style="position:relative; min-width:160px;">
+      <div onclick="loadSavedCard(${c.id})" style="
+        padding: 14px 18px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: ${isActive ? 700 : 500};
+        color: ${isActive ? 'var(--red)' : 'var(--text-light)'};
+        background: ${isActive ? 'var(--red-light)' : 'var(--card)'};
+        border: 2px solid ${isActive ? 'var(--red)' : 'var(--border)'};
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s;
+      ">
+        <span style="font-size: 16px;">${isActive ? '\u25c0' : '\ud83d\udcda'}</span>
+        <div style="display:flex;flex-direction:column;gap:2px;flex:1;">
+          <span>${escHtml(c.provider)}</span>
+          <span style="font-size:11px;font-weight:400;color:var(--text-light);">${channelCount} \u6e20\u9053</span>
+        </div>
+      </div>
+      <button onclick="event.stopPropagation(); deleteSavedCard(${c.id}, '${escHtml(c.provider)}')" style="
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 22px;
+        height: 22px;
+        background: ${isActive ? 'rgba(255,77,109,0.25)' : 'rgba(255,77,109,0.15)'};
+        border: 1px solid rgba(255,77,109,0.4);
+        border-radius: 50%;
+        color: var(--red);
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1;
+        padding: 0;
+        opacity: 0;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      " class="delete-btn" title="\u5220\u9664">\u00d7</button>
+    </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div style="margin-bottom: 10px; font-size: 12px; color: var(--text-light); display:flex;align-items:center;gap:6px;">
+      <span>\ud83d\udcda \u5df2\u4fdd\u5b58 ${total} \u4e2a\u7269\u6d41\u5546</span>
+      <span style="color:var(--accent);">\u00b7 \u9f20\u6807\u60ac\u505c\u624d\u4f1a\u663e\u793a\u5220\u9664\u6309\u94ae</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 4px;">
+      ${tabsHTML}
+    </div>
+    <style>
+      .saved-card-wrap:hover .delete-btn { opacity: 1 !important; }
+      .saved-card-wrap .delete-btn:hover { background: var(--red) !important; color: #fff !important; border-color: var(--red) !important; }
+    </style>
+  `;
+}
+
+function loadSavedCard(id) {
+  const card = _savedCards.find(c => c.id === id);
+  if (!card) return;
+  _parsedData = card.data;
+  renderParserResults(_parsedData);
+  // Re-render saved cards list to update active state
+  renderSavedCardsList();
+}
+
+async function deleteSavedCard(id, provider) {
+  if (!confirm(`确定删除「${provider}」的价卡数据？`)) return;
+  const cards = lsLoadCards().filter(c => c.id !== id);
+  lsSaveCards(cards);
+  if (_parsedData && _parsedData.provider === provider) {
+    _parsedData = null;
+    document.getElementById('parserSummary').style.display = 'none';
+    document.getElementById('parserToolbar').style.display = 'none';
+    document.getElementById('parserCategoryChips').style.display = 'none';
+    document.getElementById('parserResults').innerHTML = '';
+  }
+  await loadSavedPriceCards();
+}
+
+async function parsePriceCard(wb, fileName) {
+  // Step 1: Find index sheet (报价总目录 or first sheet)
+  let indexSheet = null;
+  let indexSheetName = '';
+  for (const sname of wb.SheetNames) {
+    if (sname.includes('目录') || sname.includes('总目')) { indexSheet = wb.Sheets[sname]; indexSheetName = sname; break; }
+  }
+  if (!indexSheet) { indexSheet = wb.Sheets[wb.SheetNames[0]]; indexSheetName = wb.SheetNames[0]; }
+
+  // Step 2: Parse channels from index sheet
+  const idxRows = XLSX.utils.sheet_to_json(indexSheet, { header: 1, defval: '' });
+  const categories = [];
+  const channels = [];
+
+  // Step 2a: Find header row by detecting "产品名称" or similar keywords
+  let headerRowIdx = -1;
+  let cols = {};
+  for (let i = 0; i < Math.min(10, idxRows.length); i++) {
+    const row = idxRows[i].map(v => String(v || '').trim());
+    const hasName = row.some(c => c.includes('产品名称') || c.includes('渠道') || c.includes('服务名称') || c.includes('Product Name'));
+    if (hasName) {
+      headerRowIdx = i;
+      row.forEach((cell, ci) => {
+        if ((cell.includes('分类') || cell === '类别' || cell.includes('产品分类')) && cols.category === undefined) cols.category = ci;
+        if ((cell.includes('产品名称') || cell.includes('渠道') || cell.includes('服务名称')) && cols.name === undefined) cols.name = ci;
+        if ((cell.includes('产品代码') || cell.includes('产品编号') || cell.includes('产品号')) && cols.code === undefined) cols.code = ci;
+        if ((cell.includes('服务类型') || cell === '服务' || cell === '类型') && cols.serviceType === undefined && !cell.includes('名称')) cols.serviceType = ci;
+        if ((cell.includes('走货属性') || cell.includes('货物属性') || cell === '属性') && cols.attr === undefined) cols.attr = ci;
+        if ((cell.includes('产品介绍') || cell.includes('介绍') || cell.includes('说明') || cell.includes('产品优势')) && cols.notes === undefined) cols.notes = ci;
+        if ((cell.includes('参考时效') || cell === '时效') && cols.eta === undefined) cols.eta = ci;
+      });
+      break;
+    }
+  }
+
+  // Fallbacks if no header found
+  if (headerRowIdx < 0) {
+    headerRowIdx = 0;
+    cols = { category: 1, name: 2, code: 3, serviceType: 4 };
+  } else {
+    if (cols.name === undefined) cols.name = 1;
+    if (cols.code === undefined) cols.code = 2;
+  }
+
+  // Step 2b: Parse data rows
+  let currentCategory = '全部';
+  for (let i = headerRowIdx + 1; i < idxRows.length; i++) {
+    const row = idxRows[i];
+    const nameVal = cols.name !== undefined ? String(row[cols.name] || '').trim() : '';
+    if (!nameVal) continue;
+    if (nameVal.includes('说明') || nameVal.includes('价格使用') || nameVal.includes('参考时效') || nameVal.length > 80) continue;
+
+    const categoryVal = cols.category !== undefined ? String(row[cols.category] || '').trim() : '';
+    const codeVal = cols.code !== undefined ? String(row[cols.code] || '').trim() : '';
+    const serviceTypeVal = cols.serviceType !== undefined ? String(row[cols.serviceType] || '').trim() : '';
+    const attrVal = cols.attr !== undefined ? String(row[cols.attr] || '').trim() : '';
+    const notesVal = cols.notes !== undefined ? String(row[cols.notes] || '').trim() : '';
+    const etaVal = cols.eta !== undefined ? String(row[cols.eta] || '').trim() : '';
+
+    // Skip 附录 sections (附录I, 附录II, etc.) - they are not real channels
+    if (/^附录/.test(nameVal) || /^附录/.test(categoryVal) || nameVal === '说明分类' || categoryVal === '说明分类') break;
+
+    // Update category from column
+    if (categoryVal && !/^\d+$/.test(categoryVal)) {
+      currentCategory = categoryVal;
+    }
+    if (currentCategory && !categories.find(c => c === currentCategory)) {
+      categories.push(currentCategory);
+    }
+
+    // Find dedicated sheet for this channel - prefer longest exact match
+    let sheetData = null;
+    let bestMatch = null;
+    let bestScore = 0;
+    for (const sname of wb.SheetNames) {
+      if (sname === indexSheetName) continue;
+      if (['国家二字码','禁运物品','欧盟各国VAT','关于欧洲禁塑令','部分国家州城市对应关系',
+          '国家分组','软硬包装识别说明','英国邮编分区规则','加拿大专线产品邮编分区',
+          '爱尔兰HPRA要求','参考时效','价格使用'].some(k => sname.includes(k))) continue;
+      // Score based on how much of the channel name appears in the sheet name
+      let score = 0;
+      if (sname === nameVal) score = 1000;
+      else if (nameVal.length >= 4 && sname.startsWith(nameVal.substring(0, Math.min(nameVal.length, 8)))) score = 500;
+      else if (sname.includes(nameVal.substring(0, 6))) score = 100;
+      else if (nameVal.includes(sname.substring(0, 6))) score = 50;
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = sname;
+      }
+    }
+    if (bestMatch) {
+      try {
+        sheetData = parseChannelSheet(wb.Sheets[bestMatch], nameVal);
+      } catch(e) { console.error('Parse error for', bestMatch, e); }
+    }
+
+    channels.push({
+      category: currentCategory || '全部',
+      name: nameVal,
+      productId: codeVal,
+      serviceType: serviceTypeVal || attrVal || '',
+      attr: attrVal,
+      eta: etaVal,
+      countries: sheetData ? sheetData.countries : [],
+      priceInfo: sheetData ? sheetData.priceInfo : null,
+      effectiveDate: sheetData ? sheetData.effectiveDate : '',
+      notes: notesVal || (sheetData ? sheetData.notes : ''),
+    });
+  }
+
+  return { provider: fileName.replace(/\.(xlsx|xls)$/i, ''), categories, channels };
+}
+
+
+function parseChannelSheet(ws, channelName) {
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+  // Extract metadata from top rows
+  let effectiveDate = '';
+  let productId = '';
+
+  // Look for effective date and product ID in first few rows
+  for (let i = 0; i < Math.min(6, rows.length); i++) {
+    const r0 = String(rows[i][0] || '').trim();
+    const r1 = rows[i][1] ? String(rows[i][1]).trim() : '';
+    if (r0.includes('生效日期') || r0.includes('日期')) effectiveDate = r1;
+    if (r0.includes('产品号') || r0.includes('产品编号')) productId = r1;
+  }
+
+  // Find header row (look for 国家/CountryCode)
+  let headerRowIdx = -1;
+  let headerCols = {};
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
+    const row = rows[i].map(v => String(v || '').trim());
+    if (row.some(c => c.includes('国家') || c.includes('Country'))) {
+      headerRowIdx = i;
+      row.forEach((cell, ci) => {
+        if (cell.includes('大洲')) headerCols.continent = ci;
+        if (cell.includes('国家')) headerCols.country = ci;
+        if (cell.includes('CountryCode') || cell.includes('代码')) headerCols.code = ci;
+        if (cell.includes('公斤运费') || cell.includes('运费')) headerCols.rate = ci;
+        // 处理费 / 挂号费 / handling fee (燕文: 处理费, 云途: 挂号费)
+        if ((cell.includes('处理费') || cell.includes('挂号费')) && !cell.includes('最低') && headerCols.handling === undefined) headerCols.handling = ci;
+        // 重量段 / 重量(KG) / 重量范围 (燕文: 重量段, 云途: 重量(KG))
+        if ((cell.includes('重量段') || (cell.includes('重量') && cell.includes('KG'))) && !cell.includes('最小') && !cell.includes('最低') && !cell.includes('首') && !cell.includes('续')) headerCols.weight = ci;
+        // 最小计费 / 最低计费 / 递仓制
+        if (cell.includes('最小计费') || cell.includes('最低计费') || cell.includes('递仓制')) headerCols.minWeight = ci;
+        // 分区 / zone (云途特有)
+        if ((cell === '分区' || cell.includes('分区')) && headerCols.code === undefined) headerCols.code = ci;
+        // Japan / 2-tier pricing: 首重, 首重价格, 续重, 续重价格
+        if (cell.includes('首重') && !cell.includes('首重价格')) headerCols.firstWeight = ci;
+        if (cell.includes('首重价格') || cell === '首重价') headerCols.firstPrice = ci;
+        if (cell.includes('续重') && !cell.includes('续重价格')) headerCols.continueWeight = ci;
+        if (cell.includes('续重价格') || cell === '续重价') headerCols.continuePrice = ci;
+      });
+      break;
+    }
+  }
+
+  if (headerRowIdx < 0) return { countries: [], priceInfo: null, effectiveDate, notes: '' };
+
+  // Parse countries and prices
+  const countries = [];
+  const priceTiers = [];
+  let currentContinent = '';
+  let currentCountry = '';
+
+  // Save the initial (standard) headerCols so we can restore after Japan section
+  const standardHeaderCols = Object.assign({}, headerCols);
+  let twoTierHeaderCols = null;  // set when we see Japan 2-tier header
+  let inTwoTierSection = false;  // true while inside the 2-tier data rows
+
+  for (let i = headerRowIdx + 1; i < rows.length; i++) {
+    const row = rows[i];
+    // Detect in-loop 2-tier header (Japan style). Two formats supported:
+    //   燕文式: 重量段 + 首重价格 + 续重价格（首重/续重各分「重量」「价格」两列）
+    //   云途式: 重量(KG) + 首重 + 续重（「首重」「续重」列直接是价格，无独立重量列；
+    //           首重重量 = 重量段上限，续重单位 = 进位制(KG) 列）
+    const rowAsText = row.map(v => String(v || '').trim());
+    const hasWeightCol = rowAsText.some(c =>
+      (c.includes('重量段') || (c.includes('重量') && !c.includes('计费重量')))
+      && !c.includes('首') && !c.includes('续'));
+    const hasFirstCol = rowAsText.some(c => c.includes('首重'));
+    const hasContinueCol = rowAsText.some(c => c.includes('续重'));
+    const hasAll2TierHeaders = hasWeightCol && hasFirstCol && hasContinueCol;
+    if (hasAll2TierHeaders) {
+      twoTierHeaderCols = {};
+      rowAsText.forEach((cell, ci) => {
+        if (cell.includes('大洲')) twoTierHeaderCols.continent = ci;
+        if (cell.includes('国家')) twoTierHeaderCols.country = ci;
+        if (cell.includes('CountryCode') || cell.includes('代码')) twoTierHeaderCols.code = ci;
+        if (cell.includes('重量段')
+            || (cell.includes('重量') && !cell.includes('计费重量') && !cell.includes('首') && !cell.includes('续'))) twoTierHeaderCols.weight = ci;
+        // 进位制(KG)：云途式的续重计价单位
+        if (cell.includes('进位制')) twoTierHeaderCols.step = ci;
+        // 「首重重量」→ 首重重量；「首重价格/首重价」→ 首重价格；
+        // 裸「首重」（云途式）→ 也是首重价格
+        if (cell.includes('首重重量')) twoTierHeaderCols.firstWeight = ci;
+        if (cell.includes('首重价格') || cell === '首重价') twoTierHeaderCols.firstPrice = ci;
+        if (cell.includes('首重') && !cell.includes('首重重量') && !cell.includes('首重价格')) twoTierHeaderCols.firstPrice = ci;
+        if (cell.includes('续重重量')) twoTierHeaderCols.continueWeight = ci;
+        if (cell.includes('续重价格') || cell === '续重价') twoTierHeaderCols.continuePrice = ci;
+        if (cell.includes('续重') && !cell.includes('续重重量') && !cell.includes('续重价格')) twoTierHeaderCols.continuePrice = ci;
+        if ((cell.includes('处理费') || cell.includes('挂号费')) && !cell.includes('最低')) twoTierHeaderCols.handling = ci;
+      });
+      inTwoTierSection = true;  // Enter 2-tier mode; will exit when we see a new continent or different country
+      continue;
+    }
+
+    // Peek at the country cell (using standardHeaderCols.country which is stable across sections)
+    const peekCountry = standardHeaderCols.country !== undefined ? String(row[standardHeaderCols.country] || '').trim() : '';
+    const peekContinent = standardHeaderCols.continent !== undefined ? String(row[standardHeaderCols.continent] || '').trim() : '';
+    // Exit 2-tier section if we see a non-Japan country OR a new continent
+    if (inTwoTierSection) {
+      if (peekContinent && peekContinent !== '亚洲') {
+        inTwoTierSection = false;
+      } else if (peekCountry && peekCountry !== '日本') {
+        inTwoTierSection = false;
+      }
+    }
+
+    // Choose column mapping: 2-tier only when inside the 2-tier section AND it's 日本
+    const useTwoTier = inTwoTierSection && twoTierHeaderCols && peekCountry === '日本';
+    const cols = useTwoTier ? twoTierHeaderCols : standardHeaderCols;
+
+    const continentVal = cols.continent !== undefined ? String(row[cols.continent] || '').trim() : '';
+    const countryVal = cols.country !== undefined ? String(row[cols.country] || '').trim() : '';
+    const codeVal = cols.code !== undefined ? String(row[cols.code] || '').trim() : '';
+    const rateVal = cols.rate !== undefined ? row[cols.rate] : null;
+    const handlingVal = cols.handling !== undefined ? row[cols.handling] : null;
+    const weightVal = cols.weight !== undefined ? String(row[cols.weight] || '').trim() : '';
+    const minWeightVal = cols.minWeight !== undefined ? String(row[cols.minWeight] || '').trim() : '';
+    const firstWeightVal = cols.firstWeight !== undefined ? String(row[cols.firstWeight] || '').trim() : '';
+    const firstPriceVal = cols.firstPrice !== undefined ? row[cols.firstPrice] : null;
+    const continueWeightVal = cols.continueWeight !== undefined ? String(row[cols.continueWeight] || '').trim() : '';
+    const continuePriceVal = cols.continuePrice !== undefined ? row[cols.continuePrice] : null;
+    const stepVal = cols.step !== undefined ? String(row[cols.step] || '').trim() : '';
+
+    // Stop at notes section
+    if (String(row[0] || '').includes('价格使用说明') || String(row[0] || '').includes('参考时效')
+        || String(row[0] || '').includes('价格构成') || String(row[0] || '').includes('计费方式')) break;
+
+    // New continent
+    if (continentVal && !countryVal) { currentContinent = continentVal; continue; }
+    if (continentVal) currentContinent = continentVal;
+
+    // New country (some files have no code column, only country; also handle comma-separated lists)
+    if (countryVal) {
+      if (countryVal !== currentCountry) {
+        currentCountry = countryVal;
+        // Split by comma, 、, or other separators
+        // Aggressive split: any punctuation/whitespace between countries
+        const countryNames = countryVal.split(/[,，、\s\n\r\t]+/).map(s => s.trim()).filter(Boolean);
+        // If any split item is still long (e.g. "尼日尔 帕劳 ..."), keep as-is but log
+        for (const cn of countryNames) {
+          if (cn.length > 30) console.warn('Long country name found:', cn.substring(0, 60) + '...');
+        }
+        const namesToAdd = countryNames.length > 0 ? countryNames : [countryVal];
+        // Detect if "code" column is actually a zone (e.g. "2区", "3区", "4区")
+        const zoneVal = (codeVal && /区/.test(codeVal)) ? codeVal.trim() : '';
+        for (const name of namesToAdd) {
+          countries.push({
+            continent: currentContinent || '',
+            name: name,
+            code: zoneVal ? '' : (codeVal || ''),
+            zone: zoneVal,
+            firstRate: rateVal,
+            firstHandling: handlingVal,
+          });
+        }
+      }
+    }
+
+    // Price tier - create if we have either standard rate OR 2-tier data
+    const hasStandardRate = rateVal !== null && !Number.isNaN(Number(rateVal));
+    const has2Tier = firstPriceVal !== null && firstPriceVal !== '' && continuePriceVal !== null && continuePriceVal !== '';
+    if (currentCountry && (hasStandardRate || has2Tier)) {
+      const tierZone = (codeVal && /区/.test(codeVal)) ? codeVal.trim() : '';
+      // Force handling to be a Number (0 if missing) so downstream doesn't lose it
+      const tierHandling = handlingVal !== null && handlingVal !== undefined && handlingVal !== '' ? Number(handlingVal) : 0;
+      if (currentCountry === '美国' && weightVal && weightVal.includes('0.3')) {
+        console.log('[PRICE_CARD] country=美国, rateVal=', rateVal, 'handlingVal=', handlingVal, 'tierHandling=', tierHandling, 'weightRange=', weightVal, 'rateCol=', headerCols.rate, 'handlingCol=', standardHeaderCols ? standardHeaderCols.handling : 'n/a');
+      }
+      priceTiers.push({
+        country: currentCountry,
+        zone: tierZone,
+        rate: hasStandardRate ? Number(rateVal) : 0,
+        handling: tierHandling,
+        weightRange: weightVal,
+        minWeight: minWeightVal,
+        firstWeight: firstWeightVal,
+        firstPrice: firstPriceVal !== null && firstPriceVal !== '' ? Number(firstPriceVal) : null,
+        continueWeight: continueWeightVal,
+        continuePrice: continuePriceVal !== null && continuePriceVal !== '' ? Number(continuePriceVal) : null,
+        stepWeight: stepVal !== '' ? Number(stepVal) || null : null,
+      });
+    }
+  }
+
+  // Collect notes
+  let notes = '';
+  for (let i = 0; i < rows.length; i++) {
+    const r0 = String(rows[i][0] || '');
+    if (r0.includes('参考时效')) {
+      notes += `时效: ${rows[i][1]}; `;
+    }
+  }
+
+  return {
+    countries,
+    priceInfo: { productId, priceTiers },
+    effectiveDate,
+    notes: notes.trim(),
+  };
+}
+
+function renderParserResults(data) {
+  if (!data) return;
+
+  // Summary
+  document.getElementById('parserSummary').style.display = 'grid';
+  document.getElementById('parseTotalChannels').textContent = data.channels.length;
+  document.getElementById('parseTotalCountries').textContent = [...new Set(data.channels.flatMap(ch => ch.countries.map(c => c.name)))].length;
+  document.getElementById('parseTotalCategories').textContent = data.categories.length;
+  document.getElementById('parseFileName').textContent = data.provider.replace(/_/g, '_').substring(0, 12);
+
+  // Toolbar
+  document.getElementById('parserToolbar').style.display = 'flex';
+
+  // Category chips
+  const chipContainer = document.getElementById('parserCategoryChips');
+  chipContainer.style.display = 'flex';
+  const hasAll = data.categories.includes('全部');
+      const cats = hasAll ? data.categories : ['全部', ...data.categories];
+      chipContainer.innerHTML = cats.map(cat => `<span class="filter-chip${cat === '全部' ? ' active' : ''}" onclick="filterByCategory(this, '${escHtml(cat)}')">${escHtml(cat)}</span>`).join('');
+
+  // Render channels
+  renderChannelsList(data.channels);
+}
+
+let _filteredChannels = [];
+function renderChannelsList(channels) {
+  _filteredChannels = channels;
+  const container = document.getElementById('parserResults');
+  if (channels.length === 0) {
+    const searchHint = _searchQuery ? `<div style="margin-top:8px;font-size:12px;color:var(--text-light);">当前物流商 <strong>${escHtml(_parsedData.provider || '')}</strong> 没有匹配「${escHtml(_searchQuery)}」的渠道</div><div style="margin-top:12px;"><button class="btn btn-add btn-sm" onclick="setParserMode('cross')">🌍 跨物流商查询试试</button></div>` : '';
+    container.innerHTML = `<div class="empty-tip"><div class="icon">🔍</div>没有匹配的渠道${searchHint}</div>`;
+    return;
+  }
+  container.innerHTML = channels.map((ch, idx) => {
+    const catColorMap = {'特别推荐':'red', '快递快线':'green', '燕文专线':'accent', '燕文挂号':'#00e5a0', '燕文经济':'#8aa4b8', '中邮':'#60a5fa', 'DHL':'#fbbf24', 'UPS':'#fb923c', 'FEDEX':'#a78bfa'};
+    const color = catColorMap[ch.category] || 'red';
+    const countryCount = ch.countries.length;
+    const countryNames = ch.countries.map(c => c.name).join('、');
+    const firstPrice = ch.countries[0]?.firstRate ? `${ch.countries[0].firstRate}元/KG` : '';
+    const handling = ch.countries[0]?.firstHandling ? `+${ch.countries[0].firstHandling}元/件` : '';
+
+    // Country table HTML
+    let countryTableHTML = '';
+    // Filter countries by search query if present
+    let visibleCountries = ch.countries;
+    if (_searchQuery) {
+      const sq = _searchQuery.toLowerCase();
+      visibleCountries = ch.countries.filter(c =>
+        (c.name || '').toLowerCase().includes(sq) ||
+        (c.code || '').toLowerCase().includes(sq)
+      );
+    }
+    if (visibleCountries.length > 0) {
+      const hasMultipleTiers = ch.countries.some(c => c.firstRate && ch.priceInfo?.priceTiers?.length > 1);
+      countryTableHTML = `<table class="country-table"><thead><tr>
+        <th style="width:60px;">大洲</th><th style="width:80px;">国家</th><th style="width:55px;">代码</th>
+        ${hasMultipleTiers ? '<th style="width:100px;">首重价</th><th>阶梯价</th>' : '<th>公斤运费(元/KG)</th><th style="width:70px;">处理费</th>'}
+      </tr></thead><tbody>`;
+      for (const c of visibleCountries) {
+        // Find all price tiers for this country
+        const tiers = (ch.priceInfo?.priceTiers || []).filter(t => t.country === c.name);
+        const tierHTML = tiers.slice(0, 5).map(t =>
+          `<span class="price-tier">${t.weightRange}: ¥${t.rate}${t.handling?'+¥'+t.handleing:''}</span>`
+        ).join(' ');
+        const moreCount = Math.max(0, tiers.length - 5);
+
+        countryTableHTML += `<tr>
+          <td>${c.continent ? `<span class="continent-tag">${escHtml(c.continent)}</span>` : ''}</td>
+          <td><strong>${escHtml(c.name)}</strong></td>
+          <td style="font-family:monospace;color:var(--text-light);">${escHtml(c.code)}</td>
+          ${hasMultipleTiers ?
+            `<td class="price-tier">${c.firstRate||'—'}</td><td>${tierHTML || '—'}${moreCount?`<span style="color:#5a7a94;"> +${moreCount}</span>`:''}</td>` :
+            `<td class="price-tier">${c.firstRate||'—'}</td><td>${c.firstHandling||'—'}</td>`
+          }
+        </tr>`;
+      }
+      countryTableHTML += '</tbody></table>';
+    } else {
+      const totalCountries = ch.countries ? ch.countries.length : 0;
+      const searchMatched = _searchQuery ? visibleCountries.length : 'N/A';
+      countryTableHTML = `<div style="padding:16px;text-align:center;color:var(--text-light);">
+        暂无国家明细
+        <div style="font-size:11px;margin-top:6px;color:#5a7a94;">
+          (该渠道共 ${totalCountries} 个国家${_searchQuery ? '，搜索「'+_searchQuery+'」匹配 '+(searchMatched||0)+' 个' : ''}，<a href="javascript:void(0)" onclick="alert('所有国家：\\n' + ch.countries.map(c => c.name).join('\\n'))" style="color:var(--accent);">查看国家列表</a>)
+        </div>
+      </div>`;
+    }
+
+    return `<div class="channel-group" data-category="${escHtml(ch.category)}" data-name="${escHtml(ch.name)}">
+      <div class="channel-header" onclick="toggleChannel(this)">
+        <span class="ch-badge ${color}">${ch.serviceType || '—'}</span>
+        <span class="ch-name">${escHtml(ch.name)}</span>
+        <span class="ch-meta">${ch.productId ? '#' + escHtml(ch.productId) : ''} · ${countryCount}个国家</span>
+        <span class="ch-arrow">▸</span>
+      </div>
+      <div class="channel-body">
+        ${ch.notes ? `<div style="padding:10px 18px;background:rgba(0,240,255,0.08);font-size:12px;color:var(--accent);border-bottom:1px solid var(--border);">💡 ${escHtml(ch.notes)}</div>` : ''}
+        ${ch.effectiveDate ? `<div style="padding:8px 18px;font-size:11px;color:var(--text-light);border-bottom:1px solid var(--border);">生效日期: ${escHtml(String(ch.effectiveDate).substring(0,10))}</div>` : ''}
+        ${countryTableHTML}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleChannel(headerEl) {
+  const body = headerEl.nextElementSibling;
+  const isExpanded = body.classList.contains('show');
+  headerEl.classList.toggle('expanded', !isExpanded);
+  body.classList.toggle('show', !isExpanded);
+}
+
+function expandAllChannels() {
+  document.querySelectorAll('.channel-header').forEach(h => { h.classList.add('expanded'); h.nextElementSibling.classList.add('show'); });
+}
+function collapseAllChannels() {
+  document.querySelectorAll('.channel-header').forEach(h => { h.classList.remove('expanded'); h.nextElementSibling.classList.remove('show'); });
+}
+
+function filterParserResults() {
+  const inputEl = document.getElementById('parserSearch');
+  // Always read from input box - if _searchQuery is out of sync, this fixes it
+  const q = (inputEl ? inputEl.value.trim() : _searchQuery || '').toLowerCase();
+  _searchQuery = inputEl ? inputEl.value.trim() : _searchQuery || '';
+  console.log('[search] q=', JSON.stringify(q), '_searchQuery=', JSON.stringify(_searchQuery), 'channels=', _parsedData ? _parsedData.channels.length : 0);
+  if (!_parsedData) return;
+  let filtered = _parsedData.channels;
+  if (q) {
+    filtered = filtered.filter(ch => {
+      const nameMatch = ch.name.toLowerCase().includes(q);
+      const catMatch = (ch.category||'').toLowerCase().includes(q);
+      const codeMatch = (ch.productId||'').includes(q);
+      const countryMatch = (ch.countries||[]).some(c => (c.name||'').toLowerCase().includes(q) || (c.code||'').toLowerCase().includes(q));
+      if (nameMatch || catMatch || codeMatch || countryMatch) {
+        console.log('[search match]', ch.name, 'via', nameMatch?'name':catMatch?'category':codeMatch?'productId':'country');
+        return true;
+      }
+      return false;
+    });
+  }
+  // Also check active category filter
+  const activeChip = document.querySelector('#parserCategoryChips .filter-chip.active');
+  if (activeChip && activeChip.textContent.trim() !== '全部') {
+    const catFilter = activeChip.textContent.trim();
+    filtered = filtered.filter(ch => ch.category === catFilter);
+  }
+  _filteredChannels = filtered;
+  renderChannelsList(filtered);
+}
+
+function filterByCategory(chipEl, category) {
+  document.querySelectorAll('#parserCategoryChips .filter-chip').forEach(c => c.classList.remove('active'));
+  chipEl.classList.add('active');
+  filterParserResults();
+}
+
+function exportParserResult() {
+  if (!_parsedData || !_parsedData.channels.length) { alert('没有数据可导出'); return; }
+
+  const exportRows = [['分类', '渠道名称', '产品编号', '服务类型', '大洲', '国家', 'CountryCode', '首重运费(元/KG)', '处理费(元/件)', '生效日期']];
+  for (const ch of _parsedData.channels) {
+    if (ch.countries.length === 0) {
+      exportRows.push([ch.category, ch.name, ch.productId, ch.serviceType, '', '', '', '', '', ch.effectiveDate]);
+    } else {
+      for (const c of visibleCountries) {
+        exportRows.push([ch.category, ch.name, ch.productId, ch.serviceType, c.continent, c.name, c.code, c.firstRate, c.firstHandling, ch.effectiveDate]);
+      }
+    }
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(exportRows);
+  ws['!cols'] = [{wch:14},{wch:30},{wch:10},{wch:10},{wch:10},{wch:12},{wch:10},{wch:14},{wch:12},{wch:14}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '渠道国家清单');
+  XLSX.writeFile(wb, `${_parsedData.provider}_渠道解析结果.xlsx`);
+}
+
+let _parserMode = 'single'; // 'single' or 'cross'
+let _searchQuery = ''; // persistent search state
+
+function setParserMode(mode) {
+  _parserMode = mode;
+  const btnSingle = document.getElementById('modeBtnSingle');
+  const btnCross = document.getElementById('modeBtnCross');
+  const search = document.getElementById('parserSearch');
+  const crossResults = document.getElementById('crossProviderResults');
+  const singleResults = document.getElementById('parserResults');
+  const chips = document.getElementById('parserCategoryChips');
+  if (mode === 'cross') {
+    btnSingle.className = 'btn btn-sm btn-outline';
+    btnCross.className = 'btn btn-sm';
+    btnCross.style.background = 'linear-gradient(135deg, var(--accent), #00c8d6)';
+    btnCross.style.color = '#050a14';
+    search.placeholder = '🌍 输入国家名（如：俄罗斯、美国、英国）查询所有可送达渠道...';
+    crossResults.style.display = 'block';
+    singleResults.style.display = 'none';
+    chips.style.display = 'none';
+    renderCrossProviderResults(search.value.trim());
+  } else {
+    btnSingle.className = 'btn btn-sm';
+    btnSingle.style.background = 'linear-gradient(135deg, var(--accent), #00c8d6)';
+    btnSingle.style.color = '#050a14';
+    btnCross.className = 'btn btn-sm btn-outline';
+    btnCross.style.background = '';
+    btnCross.style.color = '';
+    search.placeholder = '🔍 搜索渠道名称或国家...';
+    crossResults.style.display = 'none';
+    singleResults.style.display = 'block';
+    chips.style.display = 'flex';
+    filterParserResults();
+  }
+}
+
+function doSearch() {
+  _searchQuery = document.getElementById('parserSearch').value.trim();
+  if (_parserMode === 'cross') {
+    renderCrossProviderResults(_searchQuery);
+  } else {
+    filterParserResults();
+  }
+}
+
+function clearSearch() {
+  document.getElementById('parserSearch').value = '';
+  _searchQuery = '';
+  if (_parserMode === 'cross') {
+    renderCrossProviderResults('');
+  } else {
+    filterParserResults();
+  }
+}
+
+function onSearchInput() {
+  // live mode: auto-search on input
+  const q = document.getElementById('parserSearch').value.trim();
+  if (_parserMode === 'cross') {
+    renderCrossProviderResults(q);
+  } else {
+    _searchQuery = q;
+    filterParserResults();
+  }
+}
+
+function renderCrossProviderResults(query) {
+  const container = document.getElementById('crossProviderResults');
+  if (!query) {
+    container.innerHTML = `<div style="background: rgba(10,19,34,0.6); border: 1px dashed var(--border); border-radius: 10px; padding: 32px; text-align: center; color: var(--text-light);">
+      <div style="font-size: 32px; margin-bottom: 8px;">🌍</div>
+      <div style="font-size: 14px; color: var(--accent); font-weight: 600; margin-bottom: 4px;">跨物流商国家查询</div>
+      <div style="font-size: 12px;">输入国家名（如 <code style="background:rgba(5,10,20,0.8);padding:1px 6px;border-radius:3px;color:var(--accent);">俄罗斯</code> <code style="background:rgba(5,10,20,0.8);padding:1px 6px;border-radius:3px;color:var(--accent);">美国</code> <code style="background:rgba(5,10,20,0.8);padding:1px 6px;border-radius:3px;color:var(--accent);">英国</code>）查询所有已保存物流商中能送达的渠道及价格</div>
+    </div>`;
+    return;
+  }
+  const q = query.toLowerCase();
+  // For each saved card, find channels that have countries matching the query
+  const results = []; // [{provider, channel, country, rate, handling}]
+  for (const card of _savedCards) {
+    if (!card.data || !card.data.channels) continue;
+    for (const ch of card.data.channels) {
+      if (!ch.countries) continue;
+      for (const c of ch.countries) {
+        if ((c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)) {
+          results.push({
+            provider: card.provider,
+            channel: ch.name,
+            productId: ch.productId,
+            serviceType: ch.serviceType || '',
+            country: c.name,
+            code: c.code,
+            rate: c.firstRate,
+            handling: c.firstHandling,
+            continent: c.continent || '',
+          });
+        }
+      }
+    }
+  }
+  if (results.length === 0) {
+    container.innerHTML = `<div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 24px; text-align: center; color: var(--text-light);">
+      <div style="font-size: 24px; margin-bottom: 8px;">🔍</div>
+      <div>没有找到能送达「${escHtml(query)}」的渠道</div>
+      <div style="font-size: 11px; margin-top: 4px;">尝试用国家名英文或国家二字码</div>
+    </div>`;
+    return;
+  }
+  // Group by country
+  const byCountry = {};
+  for (const r of results) {
+    if (!byCountry[r.country]) byCountry[r.country] = [];
+    byCountry[r.country].push(r);
+  }
+  // Sort by rate (cheapest first)
+  for (const k in byCountry) {
+    byCountry[k].sort((a, b) => {
+      const ar = parseFloat(a.rate) || 999999;
+      const br = parseFloat(b.rate) || 999999;
+      return ar - br;
+    });
+  }
+  const countries = Object.keys(byCountry);
+  container.innerHTML = `
+    <div style="background: var(--green-light); border: 1px solid var(--green); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: var(--green);">
+      🌍 <strong>${escHtml(query)}</strong> 共找到 <strong>${results.length}</strong> 个可送达渠道（${countries.length} 个国家，${_savedCards.length} 个物流商）
+    </div>
+    ${countries.map(country => {
+      const list = byCountry[country];
+      const cheapest = list[0];
+      return `<div class="channel-group" style="margin-bottom: 12px;">
+        <div class="channel-header" style="cursor:default;">
+          <span class="continent-tag">${escHtml(cheapest.continent || '其他')}</span>
+          <span class="ch-name">${escHtml(country)}</span>
+          <span class="ch-meta">${list.length} 个渠道 · 最便宜 ${cheapest.rate || '—'}</span>
+          <span class="ch-arrow" style="visibility:hidden;">▸</span>
+        </div>
+        <div class="channel-body show">
+          <table class="country-table"><thead><tr>
+            <th style="width:80px;">物流商</th><th>渠道</th><th style="width:80px;">代码</th><th style="width:80px;">类型</th><th style="width:90px;">公斤运费</th><th style="width:80px;">处理费</th>
+          </tr></thead><tbody>
+            ${list.map(r => `<tr>
+              <td><strong>${escHtml(r.provider)}</strong></td>
+              <td>${escHtml(r.channel)}</td>
+              <td style="font-family:monospace;color:var(--text-light);">${escHtml(r.productId || '—')}</td>
+              <td><span class="tag tag-${escHtml(r.serviceType)}" style="font-size:10px;padding:2px 6px;">${escHtml(r.serviceType || '—')}</span></td>
+              <td class="price-tier" style="color:var(--green);font-weight:700;">${r.rate || '—'}</td>
+              <td>${r.handling || '—'}</td>
+            </tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+// ==================== AUDIT ====================
+let _auditCards = []; // [{fileName, dateFrom, dateTo, data: parsedPriceCard}]
+let _auditBillRows = []; // parsed bill rows
+let _auditResults = [];
+let _auditTaxMap = {}; // trackingNo -> tax amount
+let _auditTaxSamples = []; // first few raw rows from tax sheet for debugging
+let _auditTaxMeta = {}; // { sheetName, looksLikeHeader, tnIdx, amtIdx, firstRow }
+
+// Normalize a tracking number for fuzzy matching against the tax sheet keys.
+function _normTrackingNo(tn) {
+  return String(tn || '').trim().toUpperCase().replace(/\s+/g, '').replace(/\.0+$/, '').replace(/^YT/i, '');
+}
+
+// Look up tax amount for a tracking number.
+// First tries exact match, then fuzzy variants (YT prefix, spaces, trailing .0).
+function lookupTax(trackingNo) {
+  if (!trackingNo) return 0;
+  const tn = String(trackingNo).trim();
+  if (_auditTaxMap[tn]) return _auditTaxMap[tn];
+  const normTn = _normTrackingNo(tn);
+  if (!normTn) return 0;
+  // Direct normalized match
+  if (_auditTaxMap[normTn]) return _auditTaxMap[normTn];
+  // Iterate map keys with normalization
+  for (const k of Object.keys(_auditTaxMap)) {
+    if (_normTrackingNo(k) === normTn) return _auditTaxMap[k];
+  }
+  return 0;
+}
+
+// Convert Excel serial date number to YYYY-MM-DD
+function formatExcelDate(serial) {
+  if (!serial || isNaN(serial)) return '';
+  // Excel epoch is 1899-12-30 (with leap year bug for < 1900 dates)
+  const ms = (serial - 25569) * 86400 * 1000;
+  const d = new Date(ms);
+  const yyyy = d.getUTCFullYear();
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+// Parse date range from filename like "2026.06.08-2026.06.14" or "2026/06/08-2026/06/14"
+function parseDateFromFilename(fname) {
+  const match = fname.match(/(\d{4}[./]\d{1,2}[./]\d{1,2})\s*[-~]\s*(\d{4}[./]\d{1,2}[./]\d{1,2})/);
+  if (!match) return null;
+  const fmt = (s) => s.replace(/\//g, '-').replace(/\./g, '-');
+  return { from: fmt(match[1]), to: fmt(match[2]) };
+}
+
+// Detect provider from filename or content
+const PROVIDER_LIST = ['燕文', '云途', '递四方', '万邦', '顺友', '华翰', '合规', '领讯', '急速'];
+function detectProvider(fileName) {
+  for (const p of PROVIDER_LIST) {
+    if (fileName.includes(p)) return p;
+  }
+  return '未知';
+}
+
+function refreshAuditCardSelect() {
+  onAuditCardChange();
+}
+
+async function handleAuditCardFile(input) {
+  const files = input.files;
+  if (!files || files.length === 0) return;
+  let loaded = 0, errors = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const dateRange = parseDateFromFilename(f.name);
+    if (!dateRange) {
+      errors.push(`${f.name}: 文件名需含日期范围（如 2026.06.08-2026.06.14.xlsx）`);
+      continue;
+    }
+    try {
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const data = await parsePriceCard(wb, f.name);
+      if (!data || !data.channels || data.channels.length === 0) {
+        errors.push(`${f.name}: 未解析到渠道`);
+        continue;
+      }
+      _auditCards.push({ fileName: f.name, provider: detectProvider(f.name), dateFrom: dateRange.from, dateTo: dateRange.to, data, file: { wb, name: f.name } });
+      loaded++;
+    } catch(e) {
+      errors.push(`${f.name}: ${e.message}`);
+    }
+  }
+  refreshAuditCardSelect();
+  if (loaded > 0) alert(`✅ 成功加载 ${loaded} 个价卡${errors.length ? '\n⚠️ ' + errors.length + ' 个失败' : ''}`);
+  else alert('❌ 加载失败：' + errors.join('；'));
+  input.value = '';
+}
+
+function onAuditCardChange() {
+  if (_auditCards.length === 0) {
+    document.getElementById('auditCardInfo').innerHTML = '';
+    return;
+  }
+  // Apply provider filter
+  const sel = document.getElementById('auditProviderFilter');
+  const filter = sel ? sel.value : 'all';
+  const filteredCards = filter === 'all' ? _auditCards : _auditCards.filter(c => c.provider === filter);
+  const baseCards = filter === 'all' ? _auditCards : _auditCards;
+
+  document.getElementById('auditCardInfo').innerHTML = (filter === 'all' ? _auditCards : filteredCards).map((c, i) => {
+    const channelCount = c.data.channels ? c.data.channels.length : 0;
+    return `<div style="display:flex;align-items:center;gap:8px;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.25);border-radius:6px;padding:4px 10px;margin-bottom:4px;font-size:12px;color:var(--green);">
+      ✈ <strong>${c.provider}</strong> · <strong>${c.fileName}</strong> · ${c.dateFrom} ~ ${c.dateTo} · ${channelCount} 渠道
+      <button onclick="removeAuditCard(${i})" style="margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;" title="移除">✕</button>
+    </div>`;
+  }).join('') + `<div style="font-size:11px;color:var(--text-light);margin-top:4px;">📦 共 ${baseCards.length} 个价卡${filter !== 'all' ? `（已筛选 ${filteredCards.length} 个 ${filter}）` : ''}，核对时按计费时间自动匹配对应时段</div>`;
+}
+
+function filterCardsByProvider() {
+  onAuditCardChange();
+}
+
+function removeAuditCard(i) {
+  _auditCards.splice(i, 1);
+  refreshAuditCardSelect();
+  onAuditCardChange();
+}
+
+async function handleAuditBillFile(input) {
+  const f = input.files[0]; if (!f) return;
+  try {
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    // Identify the main sheet (containing 渠道/国家/计费时间/重量/合计金额)
+    // and the tax sheet (税费明细). When multiple sheets exist, pick the one
+    // with the most required columns as the main sheet.
+    let taxSheet = null, bestMainSheet = null, bestMainScore = -1;
+    const sheetScores = [];
+    for (const sheetName of wb.SheetNames) {
+      const sn = String(sheetName).trim().toLowerCase();
+      const isTaxSheet = sn.includes('税费') || sn.includes('税') ||
+                         sn.includes('tax') || sn.includes('duty') || sn.includes('tariff') ||
+                         (sn.includes('明细') && !sn.includes('账单')) ||
+                         sn.includes('detail') || sn.includes('附加');
+      const sJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+      if (!sJson || sJson.length === 0) continue;
+      const sHeaders = sJson[0].map(h => String(h).trim());
+      let score = 0;
+      if (sHeaders.some(h => h.includes('渠道') || h.includes('线路'))) score += 5;
+      if (sHeaders.some(h => h.includes('国家'))) score += 5;
+      if (sHeaders.some(h => h.includes('计费时间') || h.includes('日期'))) score += 4;
+      if (sHeaders.some(h => h.includes('计费重量') || h.includes('重量'))) score += 4;
+      if (sHeaders.some(h => h.includes('合计金额') || h.includes('总金额') || h.includes('账单金额'))) score += 4;
+      if (sHeaders.some(h => h.includes('物流单号') || h.includes('运单号') || h.includes('单号'))) score += 2;
+      sheetScores.push({ sheetName, score, isTaxSheet, headers: sHeaders });
+      if (isTaxSheet) { taxSheet = sheetName; }
+      else if (score > bestMainScore) { bestMainScore = score; bestMainSheet = sheetName; }
+    }
+    // If no non-tax sheet qualifies, fall back to the sheet with highest score overall
+    if (!bestMainSheet) {
+      sheetScores.sort((a, b) => b.score - a.score);
+      bestMainSheet = (sheetScores[0] || {}).sheetName || wb.SheetNames[0];
+    }
+    const mainSheet = bestMainSheet;
+    const json = XLSX.utils.sheet_to_json(wb.Sheets[mainSheet], { header: 1, defval: '' });
+    if (!json || json.length < 2) { alert('账单为空'); return; }
+    const headers = json[0].map(h => String(h).trim());
+    const cm = {
+      channel: headers.findIndex(h => h.includes('渠道') || h.includes('线路')),
+      country: headers.findIndex(h => h.includes('国家')),
+      billDate: headers.findIndex(h => h.includes('计费时间') || h.includes('日期')),
+      weight: headers.findIndex(h => h.includes('计费重量') || h.includes('重量')),
+      amount: headers.findIndex(h => h.includes('合计金额') || h.includes('小计') || h.includes('账单金额')),
+      totalAmount: headers.findIndex(h => h.includes('总金额') || h.includes('应计总金额') || h.includes('应计金额') || h.includes('总计金额') || h.includes('总费用') || h.includes('总计') || /total|grand|amount\s*due/i.test(h)),
+      tax: headers.findIndex(h => h.includes('税费') && !h.includes('明细')),
+      extra: headers.findIndex(h => (h.includes('附加费') || h.includes('额外') || h.includes('杂费') || h.includes('附加') || h.includes('手续费') || h.includes('服务费') || h.includes('燃油') || /surcharge|fuel|additional|extra/i.test(h)) && !h.includes('明细')),
+      trackingNo: headers.findIndex(h => h.includes('物流单号') || h.includes('运单号') || h.includes('单号')),
+      zone: headers.findIndex(h => h.includes('分区') || h.includes('区域') || h.includes('偏远')),
+    };
+    if (cm.channel < 0 || cm.country < 0 || cm.billDate < 0 || cm.weight < 0 || cm.amount < 0) {
+      alert('❌ 账单需包含以下列：渠道/线路、国家、计费时间、计费重量(kg)、合计金额'); input.value = ''; return;
+    }
+    // Parse tax sheet if present
+    _auditTaxMap = {};
+    _auditTaxSamples = [];
+    _auditTaxMeta = { sheetName: taxSheet, looksLikeHeader: false, tnIdx: 0, amtIdx: 1 };
+    let taxRowCount = 0;
+    if (taxSheet && taxSheet !== mainSheet) {
+      const taxJson = XLSX.utils.sheet_to_json(wb.Sheets[taxSheet], { header: 1, defval: '' });
+      if (taxJson && taxJson.length > 0) {
+        // Auto-detect if first row is header by checking if col B is a number
+        const firstRow = taxJson[0].map(c => String(c || '').trim());
+        const firstRowSecondCellIsNum = !isNaN(parseFloat(firstRow[1]));
+        const looksLikeHeader = !firstRowSecondCellIsNum && firstRow.some(c => /[一-鿿]|[a-zA-Z]/.test(c));
+        let tnIdx, amtIdx;
+        if (looksLikeHeader) {
+          const taxHeaders = firstRow;
+          tnIdx = taxHeaders.findIndex(h => h.includes('物流单号') || h.includes('运单号') || h.includes('单号') || h.includes('订单'));
+          amtIdx = taxHeaders.findIndex(h => h.includes('金额') || h.includes('税') || h.includes('费用'));
+        }
+        // If no header detected, use defaults: col 0 = tracking, col 1 = amount
+        if (tnIdx === undefined || tnIdx < 0) tnIdx = 0;
+        if (amtIdx === undefined || amtIdx < 0) amtIdx = 1;
+        _auditTaxMeta = { sheetName: taxSheet, looksLikeHeader, tnIdx, amtIdx, firstRow };
+        _auditTaxSamples = taxJson.slice(looksLikeHeader ? 1 : 0, (looksLikeHeader ? 1 : 0) + 3).map(r => r || []);
+        const startIdx = looksLikeHeader ? 1 : 0;
+        for (let i = startIdx; i < taxJson.length; i++) {
+          const t = taxJson[i]; if (!t || t.every(c => c === '' || c === undefined)) continue;
+          const tn = String(t[tnIdx] || '').trim(); if (!tn) continue;
+          const amt = parseFloat(String(t[amtIdx] || '').replace(/[^\d.\-]/g, '')) || 0;
+          if (amt === 0) continue;
+          _auditTaxMap[tn] = (_auditTaxMap[tn] || 0) + amt;
+          taxRowCount++;
+        }
+      }
+    }
+    _auditBillRows = [];
+    for (let i = 1; i < json.length; i++) {
+      const row = json[i]; if (!row || row.every(c => c === '' || c === undefined)) continue;
+      const channel = String(row[cm.channel] || '').trim();
+      const country = String(row[cm.country] || '').trim();
+      // Format date: handle Excel serial numbers (number OR text-formatted number),
+      // "2026/6/9 20:23", "2026-6-9", or other common formats.
+      // ⚠️ 关键：很多账单导出时把"计费时间"列存成文本格式（虽然显示是 46250），
+      //          XLSX 会读到字符串 "46250" 而不是 number 46250，导致字典序比较失败。
+      let rawDate = row[cm.billDate];
+      let billDate = '';
+      if (typeof rawDate === 'number') {
+        billDate = formatExcelDate(rawDate);
+      } else {
+        const str = String(rawDate || '').trim();
+        const firstToken = str.split(/\s+/)[0];
+        // 兜底：纯数字（含小数）字符串 → 当 Excel 序列号处理
+        if (/^\d+(\.\d+)?$/.test(firstToken)) {
+          billDate = formatExcelDate(parseFloat(firstToken));
+        } else {
+          billDate = firstToken.replace(/\./g, '/').replace(/-/g, '/');
+          const parts = billDate.split('/');
+          if (parts.length === 3) {
+            if (parts[0].length === 4) {
+              billDate = `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+            } else {
+              billDate = `${parts[2]}-${parts[0].padStart(2,'0')}-${parts[1].padStart(2,'0')}`;
+            }
+          }
+        }
+      }
+      const rawWeight = parseFloat(String(row[cm.weight] || '').replace(/[^\d.]/g, '')) || 0;
+      // 单位换算：账单「计费重量」通常是 g，价卡是 kg。
+      // 经验上跨境小包几乎不会 > 30kg，所以 weight > 30 一律按 g 处理，÷1000 转 kg。
+      // 同时记录 _billWeightUnit='g' / 'kg'，调试框里能看到。
+      const weight = rawWeight > 30 ? rawWeight / 1000 : rawWeight;
+      _billWeightUnit = rawWeight > 30 ? 'g (÷1000 → kg)' : 'kg';
+      const amount = parseFloat(String(row[cm.amount] || '').replace(/[^\d.]/g, '')) || 0;
+      const totalAmount = cm.totalAmount >= 0 ? parseFloat(String(row[cm.totalAmount] || '').replace(/[^\d.]/g, '')) || 0 : 0;
+      const mainTax = cm.tax >= 0 ? parseFloat(String(row[cm.tax] || '').replace(/[^\d.\-]/g, '')) || 0 : null;
+      const mainExtra = cm.extra >= 0 ? parseFloat(String(row[cm.extra] || '').replace(/[^\d.\-]/g, '')) || 0 : null;
+      const trackingNo = cm.trackingNo >= 0 ? String(row[cm.trackingNo] || '').trim() : '';
+      const zone = cm.zone >= 0 ? String(row[cm.zone] || '').trim() : '';
+      if (!channel) continue;
+      // Capture ALL original columns for full-fidelity export (including core ones)
+      const extras = {};
+      for (let c = 0; c < headers.length; c++) {
+        extras[headers[c]] = row[c] !== undefined && row[c] !== null ? row[c] : '';
+      }
+      _auditBillRows.push({ channel, country, billDate, weight, amount, totalAmount, mainTax, mainExtra, trackingNo, zone, rowIdx: i + 1, extras, headers: headers.slice() });
+    }
+    document.getElementById('auditFileInfo').style.display = 'flex';
+    const taxNote = taxRowCount > 0 ? ` · 税费明细 ${taxRowCount} 条` : '';
+    const colMap = [
+      ['渠道', cm.channel], ['国家', cm.country], ['计费时间', cm.billDate],
+      ['重量', cm.weight], ['合计金额', cm.amount], ['总金额', cm.totalAmount],
+      ['附加费', cm.extra], ['税费', cm.tax],
+      ['物流单号', cm.trackingNo], ['分区', cm.zone]
+    ].filter(([, idx]) => idx >= 0).map(([name, idx]) => `${name}(${headers[idx]})`).join(' · ');
+    document.getElementById('auditFileName').textContent = `📄 ${f.name} · 主表「${mainSheet}」 · ${_auditBillRows.length} 条${taxNote}`;
+    document.getElementById('auditFileName').title = `识别到的列：${colMap || '无'}`;
+    document.getElementById('auditActionBar').style.display = 'block';
+    // Clear old results
+    _auditResults = [];
+    document.getElementById('auditSummary').style.display = 'none';
+    document.getElementById('auditTableWrap').style.display = 'none';
+    document.getElementById('auditDownloadBtn').style.display = 'none';
+    // 诊断：打印前 3 行 _auditBillRows 的关键字段，方便排查为什么匹配不上
+    console.log('[账单解析诊断] 共 ' + _auditBillRows.length + ' 行');
+    console.log('[账单解析诊断] _auditCards 共 ' + _auditCards.length + ' 张:',
+      _auditCards.map(c => c.dateFrom + '~' + c.dateTo + ' (' + c.provider + ')'));
+    for (let i = 0; i < Math.min(3, _auditBillRows.length); i++) {
+      const r = _auditBillRows[i];
+      console.log('[账单解析诊断] row' + (i+1) + ' billDate=' + JSON.stringify(r.billDate) +
+        '  channel=' + JSON.stringify(r.channel) + '  country=' + JSON.stringify(r.country) +
+        '  weight=' + r.weight + '  amount=' + r.amount);
+    }
+    // 模拟 findPriceCardForDate 对几个日期的命中情况
+    ['2026-08-16', '2026-08-17', '2026-08-20', '2026-08-23'].forEach(d => {
+      const c = findPriceCardForDate(d);
+      console.log('[账单解析诊断] billDate=' + d + '  ->  ' + (c ? 'MATCH ' + c.dateFrom + '~' + c.dateTo : 'NULL'));
+    });
+  } catch(e) { alert('解析账单失败：' + e.message); console.error(e); }
+  input.value = '';
+}
+
+function parseDate(s) {
+  // Accept YYYY-MM-DD, YYYY/MM/DD, or M/D/YYYY
+  const parts = s.split(/[\/\-]/);
+  if (parts.length !== 3) return null;
+  const [a, b, c] = parts.map(Number);
+  if (a > 31) return `${a}-${String(b).padStart(2,'0')}-${String(c).padStart(2,'0')}`; // YYYY-MM-DD
+  return `${c}-${String(a).padStart(2,'0')}-${String(b).padStart(2,'0')}`; // MM/DD/YYYY
+}
+
+function findPriceCardForDate(billDate) {
+  // billDate is already in YYYY-MM-DD format. Compare strings (lexicographic = chronological).
+  if (!billDate) return null;
+  // Apply provider filter (if set)
+  const providerFilter = (document.getElementById('auditProviderFilter') || {}).value || 'all';
+  for (const card of _auditCards) {
+    if (providerFilter !== 'all' && card.provider !== providerFilter) continue;
+    if (billDate >= card.dateFrom && billDate <= card.dateTo) return card;
+  }
+  return null;
+}
+
+function findChannelRate(card, channelName, country, weight, billZone) {
+  if (!card || !card.data || !card.data.channels) return null;
+  // Helper: normalize channel name by removing common prefixes/suffixes
+  const normalize = (s) => s.replace(/[（(][^）)]+[）)]\s*$/g, '').replace(/[（(][^）)]+[）)]/g, '').replace(/全球|国际|特惠|特快/g, '').replace(/\s+/g, '').trim();
+  // Find channel by name with multiple matching strategies
+  let ch = card.data.channels.find(c => c.name === channelName);
+  if (!ch) {
+    // Strip (折后价) and other suffixes from card channel name
+    ch = card.data.channels.find(c => {
+      const stripped = c.name.replace(/[（(][^）)]+[）)]\s*$/, '').trim();
+      return stripped === channelName || channelName === stripped;
+    });
+  }
+  if (!ch) {
+    // Normalized match: remove common noise words then compare
+    const normBill = normalize(channelName);
+    ch = card.data.channels.find(c => normalize(c.name) === normBill);
+  }
+  if (!ch) {
+    // Substring match (either contains the other)
+    ch = card.data.channels.find(c => c.name.includes(channelName) || channelName.includes(c.name.split('（')[0].trim()));
+  }
+  if (!ch) {
+    // Try matching by product ID (4 digits)
+    const m = channelName.match(/(\d{4,})/);
+    if (m) ch = card.data.channels.find(c => c.productId === m[1]);
+  }
+  if (!ch) return null;
+  // Find country in channel
+  const countryObj = (ch.countries || []).find(c => c.name === country);
+  if (!countryObj) return null;
+  // Find matching weight tier (also filter by zone if bill has zone)
+  const tiers = (ch.priceInfo && ch.priceInfo.priceTiers || []).filter(t => t.country === country);
+  // Filter by zone if bill has zone info
+  let candidateTiers = tiers;
+  if (billZone) {
+    const z = billZone.trim();
+    const zoneTiers = tiers.filter(t => t.zone === z);
+    if (zoneTiers.length > 0) candidateTiers = zoneTiers;
+  }
+  // Detect Japan-style 2-tier pricing: if any tier has firstPrice/continuePrice, use special logic
+  const hasJapanStyle = candidateTiers.some(t =>
+    t.firstPrice !== null && t.firstPrice !== undefined
+    && t.continuePrice !== null && t.continuePrice !== undefined);
+  if (hasJapanStyle) {
+    for (const t of candidateTiers) {
+      const r = parseWeightRange(t.weightRange);
+      // 左开右闭 (lo, hi]：0 < W ≤ 2，0.5 归该段
+      if (r && weight > r.lo && weight <= r.hi) {
+        const fp = Number(t.firstPrice) || 0;
+        const cp = Number(t.continuePrice) || 0;
+        // 首重重量：显式「首重重量」列；云途式没有 → 取重量段上限（0<W≤2 → 首重 2kg）
+        const fw = Number(t.firstWeight) || r.hi;
+        // 续重计价单位：显式「续重重量」列；云途式没有 → 取「进位制(KG)」列；再缺省 0.5kg
+        const cw = Number(t.continueWeight) || Number(t.stepWeight) || 0.5;
+        let calcRate;
+        if (weight <= fw) {
+          calcRate = fp;
+        } else {
+          const extra = Math.ceil((weight - fw) / cw) * cp;
+          calcRate = fp + extra;
+        }
+        return { rate: calcRate, handling: t.handling || 0, tierType: 'japan' };
+      }
+    }
+  }
+  // Default: find tier by weight range
+  let bestTier = null;
+  let triedTiers = [];
+  for (const t of candidateTiers) {
+    const r = parseWeightRange(t.weightRange);
+    // 「左开右闭」(lo, hi]：0 < W ≤ 0.1，0.1 归第一段
+    triedTiers.push({wr: t.weightRange, lo: r?.lo, hi: r?.hi, weight, match: r && weight > r.lo && weight <= r.hi});
+    if (r && weight > r.lo && weight <= r.hi) {
+      bestTier = { rate: Number(t.rate) || 0, handling: Number(t.handling) || 0 };
+      break;
+    }
+  }
+  // If no tier matches, log it for debugging
+  if (!bestTier) {
+    console.log('[MATCH_FAIL] country=' + country + ', weight=' + weight + ', tried tiers:', triedTiers);
+    return null;
+  }
+  return bestTier;
+}
+
+// Parse weight range string like "0<W≤0.1", "0.1-0.5", "0.1~0.5" -> {lo, hi}
+function parseWeightRange(s) {
+  if (!s) return null;
+  const str = String(s).trim();
+  // Try multiple formats - be very permissive with separator characters
+  // "0<W≤0.1" or "0 < W ≤ 0.1" (compact or with spaces)
+  let m = str.match(/([\d.]+)\s*[≤<＜]\s*[wWKgG]*\s*[≤<＜]\s*([\d.]+)/i);
+  if (m) return { lo: parseFloat(m[1]), hi: parseFloat(m[2]) };
+  // "0.1-0.5" or "0.1~0.5"
+  m = str.match(/^([\d.]+)\s*[-~]\s*([\d.]+)/);
+  if (m) return { lo: parseFloat(m[1]), hi: parseFloat(m[2]) };
+  // Fallback: extract first and last number in string
+  const nums = str.match(/[\d.]+/g);
+  if (nums && nums.length >= 2) return { lo: parseFloat(nums[0]), hi: parseFloat(nums[nums.length - 1]) };
+  return null;
+}
+
+function runAudit() {
+  console.log('[runAudit] start, billRows:', _auditBillRows.length, 'cards:', _auditCards.length);
+  if (_auditBillRows.length === 0) { alert('请先上传账单'); return; }
+  if (_auditCards.length === 0) { alert('请先上传价卡'); return; }
+  _auditResults = [];
+  // 诊断：记录每个 row 在 findChannelRate 里到底哪一步失败
+  const diag = { noCard: 0, noChannel: 0, noCountry: 0, noWeight: 0, ok: 0, samples: {} };
+  try {
+  for (const row of _auditBillRows) {
+    const primaryCard = findPriceCardForDate(row.billDate);
+    // 收集所有「时间匹配 + 物流商筛选匹配」的候选价卡，依次尝试匹配渠道/国家/重量段。
+    // 这样同一物流商多张生效时间重叠的价卡（如云途普货卡 + 云途带电卡）都能被用到，
+    // 账单的每一行会优先匹配到真正包含该渠道的那张价卡。
+    const providerFilter2 = (document.getElementById('auditProviderFilter') || {}).value || 'all';
+    const candidateCards = _auditCards.filter(c => {
+      if (providerFilter2 !== 'all' && c.provider !== providerFilter2) return false;
+      return row.billDate >= c.dateFrom && row.billDate <= c.dateTo;
+    });
+    let card = primaryCard, rate = null;
+    for (const c of candidateCards) {
+      const r = findChannelRate(c, row.channel, row.country, row.weight, row.zone);
+      if (r) { card = c; rate = r; break; }
+    }
+    // 所有匹配失败的行也要保留进结果表（不静默剔除），方便核对缺漏 & 导出
+    const fail = (status, cardName) => {
+      _auditResults.push({
+        ...row,
+        matched: false,
+        cardName: cardName || (card ? card.fileName : '—'),
+        rate: null, handling: null,
+        calcAmount: null, diff: null, isOk: false,
+        status
+      });
+    };
+    if (candidateCards.length === 0) { diag.noCard++; fail('未匹配到价卡', '—'); continue; }
+    if (!rate) {
+      // 用与 findChannelRate 完全一致的渠道匹配顺序诊断（取第一张候选卡用于展示问题点）
+      const diagCard = card || candidateCards[0];
+      if (!diagCard || !diagCard.data || !diagCard.data.channels) { diag.noChannel++; fail('未找到渠道'); continue; }
+      const norm = (s) => s.replace(/[（(][^）)]+[）)]\s*$/g, '').replace(/[（(][^）)]+[）)]/g, '').replace(/全球|国际|特惠|特快/g, '').replace(/\s+/g, '').trim();
+      const ch = diagCard.data.channels.find(c => c.name === row.channel)
+        || diagCard.data.channels.find(c => { const s = c.name.replace(/[（(][^）)]+[）)]\s*$/, '').trim(); return s === row.channel || row.channel === s; })
+        || diagCard.data.channels.find(c => norm(c.name) === norm(row.channel))
+        || diagCard.data.channels.find(c => c.name.includes(row.channel) || row.channel.includes(c.name.split('（')[0].trim()))
+        || (() => { const m = row.channel.match(/(\d{4,})/); return m ? diagCard.data.channels.find(c => c.productId === m[1]) : null; })();
+      if (!ch) {
+        diag.noChannel++;
+        if (!diag.samples.noChannel) diag.samples.noChannel = { ...row, cardFile: diagCard.fileName, cardChannels: diagCard.data.channels.slice(0, 5).map(c => c.name) };
+        fail('未找到渠道'); continue;
+      }
+      const countryObj = (ch.countries || []).find(c => c.name === row.country);
+      if (!countryObj) {
+        diag.noCountry++;
+        if (!diag.samples.noCountry) diag.samples.noCountry = { ...row, cardFile: diagCard.fileName, channelName: ch.name, countryInCard: (ch.countries||[]).slice(0, 5).map(c => c.name) };
+        fail('未找到国家'); continue;
+      }
+      diag.noWeight++;
+      if (!diag.samples.noWeight) diag.samples.noWeight = { ...row, cardFile: diagCard.fileName, channelName: ch.name, tiers: (ch.priceInfo && ch.priceInfo.priceTiers || []).slice(0, 5).map(t => t.weightRange) };
+      fail('未找到重量段'); continue;
+    }
+    diag.ok++;
+    console.log('[runAudit] row', row.rowIdx, 'billDate:', row.billDate, 'card:', card ? card.fileName : 'NONE');
+    console.log('[runAudit]  rate:', rate, 'channel:', row.channel, 'country:', row.country, 'weight:', row.weight, 'zone:', row.zone);
+    if (card && rate && rate.rate !== undefined && rate.rate !== null && !isNaN(rate.rate)) {
+      const numRate = Number(rate.rate) || 0;
+      const numHandling = Number(rate.handling) || 0;
+      const numWeight = Number(row.weight) || 0;
+      // Log for debugging 云途 handling
+      if (row.country === '美国' && row.weight === 0.389) {
+        console.log('[AUDIT] weight=', numWeight, 'rate=', numRate, 'handling=', numHandling, 'rate.raw=', JSON.stringify(rate), 'tax=', lookupTax(row.trackingNo));
+      }
+      // 基础金额 = 重量 × 公斤费 + 挂号费
+      // 但日本2段式: rate 已经是计算后的总费用，不要再乘重量
+      const isJapanTier = rate.tierType === 'japan';
+      const baseAmount = isJapanTier ? numRate + numHandling : numWeight * numRate + numHandling;
+      // 按用户要求的标准公式计算：
+      // 基础金额 = 计费重量 × 该区该重量段公斤费 + 挂号费
+      // 附加费   = 账单主表「附加费」列
+      // 税费     = 税费明细 sheet 按物流单号查
+      // 应计总金额 = 基础金额 + 附加费 + 税费
+      // 差值     = 账单合计金额 - 应计总金额
+      //
+      // 修正：部分物流商（如云途）账单「合计金额」列不含税费，
+      // 若直接用「合计金额」作差值基准，差值会恒等于 -税费。
+      // 差值基准优先级：
+      //   1)「总金额/应计总金额」列有值，且明显大于「合计金额」→ 直接用（含税总额）
+      //   2) 该列不存在/为空，或与「合计金额」几乎相等（说明只是不含税合计的别名）→
+      //      用「合计金额 + 税费」推导含税总额，此时税费两侧相消，
+      //      差值实际核对的是「基础运费是否匹配价卡」。
+      const extraFee = (row.mainExtra !== null && row.mainExtra !== undefined) ? row.mainExtra : 0;
+      const taxAmount = lookupTax(row.trackingNo);
+      const calcAmount = baseAmount + extraFee + taxAmount;
+      const totalAmountUsable = row.totalAmount > 0 && Math.abs(row.totalAmount - row.amount) > 0.01;
+      const expectedAmount = totalAmountUsable ? row.totalAmount : (row.amount + taxAmount);
+      const diff = expectedAmount - calcAmount;
+      const isOk = Math.abs(diff) < 0.1;
+      _auditResults.push({
+        ...row,
+        matched: true,
+        cardName: card.fileName,
+        rate: numRate,
+        handling: numHandling,
+        baseAmount: +baseAmount.toFixed(2),
+        taxAmount: +taxAmount.toFixed(2),
+        extraFee: +extraFee.toFixed(2),
+        calcAmount: +calcAmount.toFixed(2),
+        diff: +diff.toFixed(2),
+        isOk,
+        status: isOk ? '无问题' : '异常'
+      });
+    } else {
+      _auditResults.push({
+        ...row,
+        matched: false,
+        cardName: card ? card.fileName : '—',
+        rate: null, handling: null,
+        calcAmount: null,
+        diff: null,
+        isOk: false,
+        status: card ? '未找到国家/重量段' : '未匹配到价卡'
+      });
+    }
+  }
+
+  // Summary
+  const total = _auditResults.length;
+  const matched = _auditResults.filter(r => r.matched).length;
+  const ok = _auditResults.filter(r => r.isOk).length;
+  const err = _auditResults.filter(r => r.matched && !r.isOk).length;
+  const unmatched = total - matched;
+  document.getElementById('auditSummary').style.display = 'block';
+  document.getElementById('auditSummary').innerHTML = `
+    <div class="parser-summary" style="display:flex;">
+      <div class="parser-stat" style="cursor:pointer;" onclick="filterAuditResults('all')" id="auditStatAll"><div class="val">${total}</div><div class="lbl">总条数</div></div>
+      <div class="parser-stat" style="cursor:pointer;" onclick="filterAuditResults('matched')" id="auditStatMatched"><div class="val" style="color:var(--green)">${matched}</div><div class="lbl">匹配成功</div></div>
+      <div class="parser-stat" style="cursor:pointer;" onclick="filterAuditResults('ok')" id="auditStatOk"><div class="val" style="color:var(--green)">${ok}</div><div class="lbl">无问题</div></div>
+      <div class="parser-stat" style="cursor:pointer;" onclick="filterAuditResults('err')" id="auditStatErr"><div class="val" style="color:var(--red)">${err}</div><div class="lbl">异常</div></div>
+      <div class="parser-stat" style="cursor:pointer;" onclick="filterAuditResults('unmatched')" id="auditStatUnmatched"><div class="val" style="color:var(--accent)">${unmatched}</div><div class="lbl">未匹配</div></div>
+    </div>`;
+
+  // Table
+  document.getElementById('auditTableWrap').style.display = 'block';
+  _auditCurrentFilter = 'all';
+  renderAuditTable();
+  // 把 runAudit 的失配分布暴露到 _auditDiag，让 showAuditDebug 能显示
+  _auditDiag = diag;
+  console.log('[runAudit] 失配分布:', JSON.stringify(diag, (k,v) => v instanceof Array ? v.slice(0, 3) : v, 2));
+  highlightAuditStat('all');
+
+  document.getElementById('auditDownloadBtn').style.display = 'inline-block';
+  document.getElementById('auditTableWrap').scrollIntoView({ behavior: 'smooth' });
+  } catch(e) { console.error('[runAudit] error:', e); alert('核对出错：' + e.message); }
+}
+
+let _auditCurrentFilter = 'all';
+function filterAuditResults(filter) {
+  _auditCurrentFilter = filter;
+  renderAuditTable();
+  highlightAuditStat(filter);
+}
+
+function showAuditDebug() {
+  const box = document.getElementById('auditDebugBox');
+  if (!box) return;
+  if (box.style.display === 'block') { box.style.display = 'none'; return; }
+  const lines = [];
+  lines.push('【_auditBillRows】 共 ' + _auditBillRows.length + ' 行');
+  if (_auditBillRows[0]) {
+    const r0 = _auditBillRows[0];
+    lines.push('  第 1 行 billDate 实际值: ' + JSON.stringify(r0.billDate) + '  (typeof=' + typeof r0.billDate + ')');
+    lines.push('  第 1 行 channel: ' + JSON.stringify(r0.channel));
+    lines.push('  第 1 行 country: ' + JSON.stringify(r0.country));
+    lines.push('  第 1 行 weight: ' + r0.weight + '  amount: ' + r0.amount);
+  }
+  // 抽 3 个不同位置的样本
+  const idxs = [0, Math.floor(_auditBillRows.length/2), _auditBillRows.length-1].filter(i => _auditBillRows[i]);
+  idxs.forEach((i, n) => {
+    const r = _auditBillRows[i];
+    lines.push('  样本' + (n+1) + ' (row' + (i+1) + '): billDate=' + JSON.stringify(r.billDate) + '  ' + r.country + '  ' + r.weight + 'kg  ¥' + r.amount);
+  });
+  // weight 分布 + 单位提示
+  const wArr = _auditBillRows.map(r => r.weight).filter(w => !isNaN(w));
+  if (wArr.length) {
+    const weightMin = Math.min(...wArr);
+    const weightMax = Math.max(...wArr);
+    lines.push('  weight 范围: ' + weightMin + ' ~ ' + weightMax + '  单位: ' + (_billWeightUnit || '未探测'));
+  }
+  // 统计 billDate 类型分布
+  const typeCnt = {};
+  _auditBillRows.forEach(r => {
+    const k = (typeof r.billDate) + ':' + (r.billDate === '' ? 'empty' : r.billDate.slice(0,10));
+    typeCnt[k] = (typeCnt[k] || 0) + 1;
+  });
+  lines.push('  billDate 分布:');
+  Object.entries(typeCnt).sort((a,b) => b[1]-a[1]).slice(0, 8).forEach(([k, v]) => lines.push('    ' + v + '  ' + k));
+  lines.push('');
+  lines.push('【_auditCards】 共 ' + _auditCards.length + ' 张');
+  _auditCards.forEach((c, i) => {
+    lines.push('  [' + (i+1) + '] ' + c.provider + ' · ' + c.dateFrom + ' ~ ' + c.dateTo + ' · ' + c.fileName);
+  });
+  const filterEl = document.getElementById('auditProviderFilter');
+  const providerFilter = filterEl ? filterEl.value : '(element not found)';
+  lines.push('  providerFilter = ' + JSON.stringify(providerFilter));
+  lines.push('');
+  lines.push('【findPriceCardForDate 模拟】');
+  const samples = ['2026-08-15', '2026-08-16', '2026-08-17', '2026-08-18', '2026-08-20', '2026-08-23', '2026-08-24'];
+  samples.forEach(d => {
+    const c = findPriceCardForDate(d);
+    lines.push('  ' + d + '  ->  ' + (c ? 'MATCH ' + c.dateFrom + '~' + c.dateTo : 'NULL  (没找到)'));
+  });
+  // 税费明细匹配情况
+  const taxKeys = Object.keys(_auditTaxMap);
+  lines.push('');
+  lines.push('【税费明细 sheet】');
+  if (_auditTaxMeta && _auditTaxMeta.sheetName) {
+    lines.push('  sheet 名称: ' + _auditTaxMeta.sheetName);
+    lines.push('  是否识别到表头: ' + (_auditTaxMeta.looksLikeHeader ? '是' : '否'));
+    lines.push('  单号列索引: ' + _auditTaxMeta.tnIdx + ' · 金额列索引: ' + _auditTaxMeta.amtIdx);
+    if (_auditTaxMeta.firstRow) lines.push('  第一行: ' + JSON.stringify(_auditTaxMeta.firstRow));
+    lines.push('  前3行原始数据: ' + JSON.stringify(_auditTaxSamples));
+  } else {
+    lines.push('  未识别到税费明细 sheet');
+  }
+  lines.push('  共 ' + taxKeys.length + ' 个单号有税费');
+  if (taxKeys.length > 0) {
+    lines.push('  前5个 key: ' + taxKeys.slice(0, 5).join(', '));
+    const matchedInBill = _auditBillRows.filter(r => lookupTax(r.trackingNo) > 0).length;
+    lines.push('  账单中匹配到税费的行数: ' + matchedInBill + ' / ' + _auditBillRows.length);
+    lines.push('  前5个 key→value: ' + taxKeys.slice(0, 5).map(k => k + '=' + _auditTaxMap[k]).join(', '));
+  }
+  // 差值基准列统计
+  const totalAmountCnt = _auditBillRows.filter(r => r.totalAmount > 0 && Math.abs(r.totalAmount - r.amount) > 0.01).length;
+  lines.push('');
+  lines.push('【差值基准列】');
+  lines.push('  用「总金额/应计总金额」列（含税总额）的行数: ' + totalAmountCnt);
+  lines.push('  该列为空/≈合计金额 → 用「合计金额 + 税费」推导的行数: ' + (_auditBillRows.length - totalAmountCnt));
+  // runAudit 跑完后的失配分布
+  if (_auditDiag) {
+    lines.push('');
+    lines.push('【runAudit 失配分布】（点击「开始核对」后才会有）');
+    lines.push('  命中:        ' + (_auditDiag.ok || 0));
+    lines.push('  未匹配到价卡:  ' + (_auditDiag.noCard || 0) + '  (日期不在价卡范围内)');
+    lines.push('  找不到渠道:   ' + (_auditDiag.noChannel || 0));
+    lines.push('  找不到国家:   ' + (_auditDiag.noCountry || 0));
+    lines.push('  找不到重量段: ' + (_auditDiag.noWeight || 0));
+    const s = _auditDiag.samples || {};
+    if (s.noChannel) lines.push('  [样本-渠道] 账单渠道="' + s.noChannel.channel + '"  价卡前5渠道=' + JSON.stringify(s.noChannel.cardChannels));
+    if (s.noCountry) lines.push('  [样本-国家] 账单国家="' + s.noCountry.country + '"  价卡前5国家=' + JSON.stringify(s.noCountry.countryInCard));
+    if (s.noWeight)  lines.push('  [样本-重量] 账单weight=' + s.noWeight.weight + '  价卡前5重量段=' + JSON.stringify(s.noWeight.tiers));
+  } else {
+    lines.push('');
+    lines.push('【runAudit 失配分布】尚未跑核对 → 点击「🔍 开始核对」后再来查看');
+  }
+  box.textContent = lines.join('\n');
+  box.style.display = 'block';
+}
+
+function highlightAuditStat(filter) {
+  ['all','matched','ok','err','unmatched'].forEach(k => {
+    const el = document.getElementById('auditStat' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.style.outline = k === filter ? '3px solid var(--red)' : '';
+  });
+}
+
+function renderAuditTable() {
+  const MAX_ROWS = 500; // performance cap
+  let rows = _auditResults;
+  if (_auditCurrentFilter === 'matched') rows = rows.filter(r => r.matched);
+  else if (_auditCurrentFilter === 'ok') rows = rows.filter(r => r.isOk);
+  else if (_auditCurrentFilter === 'err') rows = rows.filter(r => r.matched && !r.isOk);
+  else if (_auditCurrentFilter === 'unmatched') rows = rows.filter(r => !r.matched);
+
+  const total = rows.length;
+  const showAll = total <= MAX_ROWS;
+  const displayRows = showAll ? rows : rows.slice(0, MAX_ROWS);
+
+  // Build dynamic table headers based on original bill columns
+  const firstRow = rows[0] || {};
+  const originalHeaders = firstRow.headers || ['渠道','国家','计费时间','计费重量(kg)','账单金额'];
+  const myCols = ['基础金额', '税费', '附加费', '应计总金额', '差值', '是否有问题'];
+  const allHeaders = [...originalHeaders, ...myCols];
+  document.getElementById('auditTableHead').innerHTML = '<tr>' + allHeaders.map(h => `<th>${escHtml(h)}</th>`).join('') + '</tr>';
+
+  document.getElementById('auditBody').innerHTML = displayRows.map((r) => {
+    const isUnmatched = !r.matched;
+    const diffClass = isUnmatched ? 'color:var(--text-light);' : (r.isOk ? 'color:var(--green);font-weight:600;' : 'color:var(--red);font-weight:600;');
+    const statusBg = r.status === '无问题' ? 'background:rgba(0,229,160,0.18);color:var(--green);border:1px solid rgba(0,229,160,0.3);' : (r.status === '异常' ? 'background:rgba(255,77,109,0.18);color:var(--red);border:1px solid rgba(255,77,109,0.3);' : 'background:rgba(0,240,255,0.12);color:var(--accent);border:1px solid rgba(0,240,255,0.3);');
+    const rowBg = isUnmatched ? 'background:rgba(0,240,255,0.04);' : '';
+    const origCells = (r.headers || originalHeaders).map(h => {
+      let v = r.extras && r.extras[h] !== undefined ? r.extras[h] : '';
+      // 「计费时间」列若已解析成 YYYY-MM-DD，优先用解析后的值，避免暴露原始 Excel 序列号误导排查
+      if (r.billDate && /^\d{4}-\d{2}-\d{2}$/.test(r.billDate) && (h.includes('计费时间') || h.includes('日期'))) {
+        v = r.billDate;
+      }
+      return `<td style="${rowBg}">${escHtml(String(v))}</td>`;
+    }).join('');
+    const extraDisplay = r.extraFee > 0 ? '¥' + r.extraFee : (r.extraFee !== undefined ? '¥0' : '—');
+    // Show "—" for unmatched rows clearly
+    const baseDisplay = isUnmatched || r.baseAmount === undefined ? '—' : '¥' + r.baseAmount;
+    const taxDisplay = isUnmatched ? '—' : (r.taxAmount > 0 ? '¥' + r.taxAmount : (r.taxAmount !== undefined ? '¥0' : '—'));
+    const extraDisplay2 = isUnmatched && r.extraFee === undefined ? '—' : extraDisplay;
+    const calcDisplay = isUnmatched || r.calcAmount === null ? '—' : '¥' + r.calcAmount;
+    const diffDisplay = isUnmatched || r.diff === null ? '—' : (r.diff > 0 ? '+' : '') + r.diff;
+    return `<tr style="${rowBg}">${origCells}
+      <td style="color:var(--text-light);${rowBg}">${baseDisplay}</td>
+      <td style="color:var(--text-light);${rowBg}">${taxDisplay}</td>
+      <td style="color:var(--text-light);${rowBg}">${extraDisplay2}</td>
+      <td style="${diffClass}${rowBg}">${calcDisplay}</td>
+      <td style="${diffClass}${rowBg}">${diffDisplay}</td>
+      <td style="${rowBg}"><span style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;${statusBg}">${r.status}</span></td>
+    </tr>`;
+  }).join('') + (showAll ? '' : `<tr><td colspan="${allHeaders.length}" style="text-align:center;color:var(--text-light);padding:12px;">⚠️ 共 ${total} 条，仅显示前 ${MAX_ROWS} 条。点击「下载结果」获取完整数据。</td></tr>`);
+}
+
+function downloadAuditResult() {
+  if (_auditResults.length === 0) return;
+  const firstRow = _auditResults[0];
+  const originalHeaders = firstRow.headers || [];
+  const myCols = ['基础金额', '税费', '附加费', '应计总金额', '差值', '是否有问题', '匹配价卡'];
+  const header = [...originalHeaders, ...myCols];
+  const rows = _auditResults.map(r => {
+    const isUnmatched = !r.matched;
+    const orig = originalHeaders.map(h => {
+      let v = r.extras && r.extras[h] !== undefined ? r.extras[h] : '';
+      // 「计费时间」列若已解析成 YYYY-MM-DD，优先用解析后的值（导出时也别留 Excel 序列号）
+      if (r.billDate && /^\d{4}-\d{2}-\d{2}$/.test(r.billDate) && (h.includes('计费时间') || h.includes('日期'))) {
+        v = r.billDate;
+      }
+      return v;
+    });
+    const baseAmountVal = isUnmatched ? '—' : (r.baseAmount !== undefined ? r.baseAmount : '—');
+    const taxAmountVal = isUnmatched ? '—' : (r.taxAmount > 0 ? r.taxAmount : (r.taxAmount !== undefined ? 0 : '—'));
+    const extraFeeVal = isUnmatched ? '—' : (r.extraFee > 0 ? r.extraFee : (r.extraFee !== undefined ? 0 : '—'));
+    const calcAmountVal = isUnmatched ? '—' : (r.calcAmount !== null ? r.calcAmount : '—');
+    const diffVal = isUnmatched ? '—' : (r.diff !== null ? r.diff : '—');
+    return [...orig, baseAmountVal, taxAmountVal, extraFeeVal, calcAmountVal, diffVal, r.status, r.cardName];
+  });
+  const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+  ws['!cols'] = header.map(() => ({ wch: 14 }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '账单核对结果');
+  XLSX.writeFile(wb, '账单核对结果.xlsx');
+}
+
+// ── Init ──
+RULES = loadLocalRules();
+const session = getSession();
+if (session) {
+  document.getElementById('authOverlay').style.display = 'none';
+  document.getElementById('appLayout').style.display = 'flex';
+  document.getElementById('navAdmin').style.display = session.role === 'admin' ? 'flex' : 'none';
+  document.getElementById('sidebarName').textContent = session.display || session.username;
+  document.getElementById('sidebarRole').textContent = session.role === 'admin' ? '管理员' : '普通用户';
+  // 规则完全本地存储
+  loadRulesFromDB().then(r => { if (r && r.length) { RULES = r; localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); updateHomeStats(); renderRulePreview(); } });
+  updateGreeting();
+  updateHomeStats();
+  renderRulePreview();
+  if (session.role === 'admin') { refreshAdminPanel(); showPendingToastIfNeeded(); }
+  applyPermissions();
+  // Pre-load saved price cards so they're ready when user opens parser
+  loadSavedPriceCards();
+} else {
+  document.getElementById('authOverlay').style.display = 'flex';
+  document.getElementById('appLayout').style.display = 'none';
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</body>
+</html>
