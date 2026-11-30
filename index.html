@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>物流管家 v2.9 - 暗色指挥中心主题</title>
+<title>物流管家 v2.10 免登录版 - 暗色指挥中心主题</title>
 <meta property="og:title" content="物流管家 — 智能物流渠道匹配">
 <meta property="og:description" content="上传订单底表，自动匹配最优物流渠道。支持多用户权限管理，适配燕文、云途、递四方等主流物流商。">
 <meta property="og:type" content="website">
@@ -542,8 +542,8 @@
 <body>
 <script>console.log('PAGE LOADED - JS WORKING'); document.body.setAttribute('data-js','loaded');</script>
 
-<!-- ====== AUTH OVERLAY ====== -->
-<div class="auth-overlay" id="authOverlay">
+<!-- ====== AUTH OVERLAY（已停用：免登录模式，仅保留 DOM 兼容） ====== -->
+<div class="auth-overlay" id="authOverlay" style="display:none;">
   <div class="auth-box" id="authBoxLogin">
     <div class="auth-icon">✈</div>
     <h2>物流管家</h2>
@@ -604,21 +604,14 @@
         <span class="nav-icon">💰</span><span>账单核对</span>
       </div>
     </nav>
-    <div class="sidebar-profile" onclick="navigate('admin')" style="cursor:pointer;" id="sidebarProfileGroup">
+    <div class="sidebar-profile" style="cursor:default;" id="sidebarProfileGroup">
       <div class="avatar">E</div>
       <div class="info">
         <div class="name" id="sidebarName">Echo</div>
         <div class="role" id="sidebarRole">管理员</div>
       </div>
     </div>
-    <div style="padding:0 12px 12px;">
-      <div class="nav-item" data-page="admin" onclick="navigate('admin')" id="navAdmin" style="margin-top:4px; font-size:12px; color:var(--text-light);">
-        <span class="nav-icon">👥</span><span>用户管理 <span style="font-size:10px;color:var(--accent);" id="pendingBadge" hidden></span></span>
-      </div>
-      <div class="nav-item" onclick="doLogout()" style="font-size:12px; color:var(--text-light); margin-top:4px; cursor:pointer;">
-        <span class="nav-icon">🚪</span><span>退出登录</span>
-      </div>
-    </div>
+  </div>
   </aside>
 
   <!-- ====== MAIN AREA ====== -->
@@ -920,7 +913,7 @@
 <button class="btn btn-outline btn-sm" onclick="debugLoadCards()">
         🔄 重新加载物流商列表
       </button>
-      <span style="font-size: 11px; color: var(--text-light);">版本 v2.9 · 数据存储在浏览器本地 · 暗色指挥中心主题 · <a href="javascript:void(0)" onclick="navigate('admin')" style="color:var(--accent);text-decoration:none;">注册通知设置</a></span>
+      <span style="font-size: 11px; color: var(--text-light);">版本 v2.10 免登录版 · 数据存储在浏览器本地 · 暗色指挥中心主题</span>
     </div>
     <div class="parser-upload" id="parserUpload" onclick="document.getElementById('parserFileInput').click()">
       <div class="icon">📦</div>
@@ -1148,7 +1141,7 @@ async function doLogin() {
     saveSession(session);
     document.getElementById('authOverlay').style.display = 'none';
     document.getElementById('appLayout').style.display = 'flex';
-    document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
+    document.getElementById('navAdmin') && (document.getElementById('navAdmin').style.display = 'none');
     document.getElementById('sidebarName').textContent = user.display || user.username;
     document.getElementById('sidebarRole').textContent = user.role === 'admin' ? '管理员' : '普通用户';
     RULES = loadLocalRules();
@@ -1160,14 +1153,8 @@ async function doLogin() {
 }
 
 function doLogout() {
-  if (!confirm('确定要退出登录吗？')) return;
-  clearSession();
-  document.getElementById('appLayout').style.display = 'none';
-  document.getElementById('authOverlay').style.display = 'flex';
-  showLogin();
-  document.getElementById('loginUsername').value = '';
-  document.getElementById('loginPassword').value = '';
-  document.getElementById('loginError').textContent = '';
+  // 免登录模式：无需退出，刷新即可
+  location.reload();
 }
 
 function resetAllData() {
@@ -1424,7 +1411,7 @@ async function refreshAdminPanel() {
     document.getElementById('pendingUserCount').textContent = `共 ${users.length} 个用户`;
     const pending = users.filter(u => u.status === 'pending').length;
     const badge = document.getElementById('pendingBadge');
-    if (pending) { badge.hidden = false; badge.textContent = `(${pending}待审)`; } else { badge.hidden = true; }
+    if (badge) { if (pending) { badge.hidden = false; badge.textContent = `(${pending}待审)`; } else { badge.hidden = true; } }
 
     const body = document.getElementById('userTableBody');
     body.innerHTML = users.map(u => {
@@ -3644,28 +3631,28 @@ function downloadAuditResult() {
   XLSX.writeFile(wb, '账单核对结果.xlsx');
 }
 
-// ── Init ──
+// ── Init（免登录模式：任何人打开即可使用，无需注册/登录） ──
 RULES = loadLocalRules();
-const session = getSession();
-if (session) {
-  document.getElementById('authOverlay').style.display = 'none';
+(function autoLogin() {
+  let session = getSession();
+  if (!session || !session.username) {
+    session = { username: 'guest', display: '访客', role: 'user', perms: { ...ALL_PERMS } };
+    saveSession(session);
+  }
+  const overlay = document.getElementById('authOverlay');
+  if (overlay) overlay.style.display = 'none';
   document.getElementById('appLayout').style.display = 'flex';
-  document.getElementById('navAdmin').style.display = session.role === 'admin' ? 'flex' : 'none';
   document.getElementById('sidebarName').textContent = session.display || session.username;
-  document.getElementById('sidebarRole').textContent = session.role === 'admin' ? '管理员' : '普通用户';
+  document.getElementById('sidebarRole').textContent = '在线';
   // 规则完全本地存储
   loadRulesFromDB().then(r => { if (r && r.length) { RULES = r; localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); updateHomeStats(); renderRulePreview(); } });
   updateGreeting();
   updateHomeStats();
   renderRulePreview();
-  if (session.role === 'admin') { refreshAdminPanel(); showPendingToastIfNeeded(); }
   applyPermissions();
   // Pre-load saved price cards so they're ready when user opens parser
   loadSavedPriceCards();
-} else {
-  document.getElementById('authOverlay').style.display = 'flex';
-  document.getElementById('appLayout').style.display = 'none';
-}
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </body>
