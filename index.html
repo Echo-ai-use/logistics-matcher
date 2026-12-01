@@ -3190,6 +3190,14 @@ function findChannelRate(card, channelName, country, weight, billZone) {
   // Find channel by name with multiple matching strategies
   let ch = card.data.channels.find(c => c.name === channelName);
   if (!ch) {
+    // 【后缀归一】账单渠道常带自定义后缀（如「云途欧洲专线（特惠普货）-CHC」），
+    // 价卡里对应渠道后缀不同（如「…-AMZ」）。去掉尾部 -字母数字 后缀后再精确比较，
+    // 同时保留括号内的关键区分词（特惠/标快、普货/带电），避免误抓到「标快带电」。
+    const stripSuffix = (s) => String(s || '').replace(/[-－—][A-Za-z0-9]{1,10}\s*$/, '').replace(/\s+/g, '').trim();
+    const keyBill = stripSuffix(channelName);
+    ch = card.data.channels.find(c => stripSuffix(c.name) === keyBill);
+  }
+  if (!ch) {
     // Strip (折后价) and other suffixes from card channel name
     ch = card.data.channels.find(c => {
       const stripped = c.name.replace(/[（(][^）)]+[）)]\s*$/, '').trim();
@@ -3326,7 +3334,9 @@ function runAudit() {
       const diagCard = card || candidateCards[0];
       if (!diagCard || !diagCard.data || !diagCard.data.channels) { diag.noChannel++; fail('未找到渠道'); continue; }
       const norm = (s) => s.replace(/[（(][^）)]+[）)]\s*$/g, '').replace(/[（(][^）)]+[）)]/g, '').replace(/全球|国际|特惠|特快/g, '').replace(/\s+/g, '').trim();
+      const stripDiag = (s) => String(s || '').replace(/[-－—][A-Za-z0-9]{1,10}\s*$/, '').replace(/\s+/g, '').trim();
       const ch = diagCard.data.channels.find(c => c.name === row.channel)
+        || diagCard.data.channels.find(c => stripDiag(c.name) === stripDiag(row.channel))
         || diagCard.data.channels.find(c => { const s = c.name.replace(/[（(][^）)]+[）)]\s*$/, '').trim(); return s === row.channel || row.channel === s; })
         || diagCard.data.channels.find(c => norm(c.name) === norm(row.channel))
         || diagCard.data.channels.find(c => c.name.includes(row.channel) || row.channel.includes(c.name.split('（')[0].trim()))
