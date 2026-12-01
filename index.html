@@ -3188,7 +3188,11 @@ function findChannelRate(card, channelName, country, weight, billZone) {
   // Helper: normalize channel name by removing common prefixes/suffixes
   const normalize = (s) => s.replace(/[（(][^）)]+[）)]\s*$/g, '').replace(/[（(][^）)]+[）)]/g, '').replace(/全球|国际|特惠|特快/g, '').replace(/\s+/g, '').trim();
   // Find channel by name with multiple matching strategies
+  // matchScore: 3=渠道名完全一致 2=仅去后缀一致 1=其他归一/子串
+  // 用途：多张价卡日期重叠时，runAudit 优先选「渠道名精确匹配」的那张卡，
+  // 而不是第一个恰好能模糊命中的卡（否则 -AMZ 卡会抢走 -CHC 账单）。
   let ch = card.data.channels.find(c => c.name === channelName);
+  let matchScore = ch ? 3 : 0;
   if (!ch) {
     // 【后缀归一】账单渠道常带自定义后缀（如「云途欧洲专线（特惠普货）-CHC」），
     // 价卡里对应渠道后缀不同（如「…-AMZ」）。去掉尾部 -字母数字 后缀后再精确比较，
@@ -3196,6 +3200,7 @@ function findChannelRate(card, channelName, country, weight, billZone) {
     const stripSuffix = (s) => String(s || '').replace(/[-－—][A-Za-z0-9]{1,10}\s*$/, '').replace(/\s+/g, '').trim();
     const keyBill = stripSuffix(channelName);
     ch = card.data.channels.find(c => stripSuffix(c.name) === keyBill);
+    if (ch) matchScore = 2;
   }
   if (!ch) {
     // Strip (折后价) and other suffixes from card channel name
@@ -3253,7 +3258,7 @@ function findChannelRate(card, channelName, country, weight, billZone) {
           const extra = Math.ceil((weight - fw) / cw) * cp;
           calcRate = fp + extra;
         }
-        return { rate: calcRate, handling: t.handling || 0, tierType: 'japan' };
+        return { rate: calcRate, handling: t.handling || 0, tierType: 'japan', matchScore };
       }
     }
   }
@@ -3265,7 +3270,7 @@ function findChannelRate(card, channelName, country, weight, billZone) {
     // 「左开右闭」(lo, hi]：0 < W ≤ 0.1，0.1 归第一段
     triedTiers.push({wr: t.weightRange, lo: r?.lo, hi: r?.hi, weight, match: r && weight > r.lo && weight <= r.hi});
     if (r && weight > r.lo && weight <= r.hi) {
-      bestTier = { rate: Number(t.rate) || 0, handling: Number(t.handling) || 0 };
+      bestTier = { rate: Number(t.rate) || 0, handling: Number(t.handling) || 0, matchScore };
       break;
     }
   }
@@ -3312,10 +3317,17 @@ function runAudit() {
       if (providerFilter2 !== 'all' && c.provider !== providerFilter2) return false;
       return row.billDate >= c.dateFrom && row.billDate <= c.dateTo;
     });
-    let card = primaryCard, rate = null;
+    let card = primaryCard, rate = null, bestScore = -1;
     for (const c of candidateCards) {
       const r = findChannelRate(c, row.channel, row.country, row.weight, row.zone);
-      if (r) { card = c; rate = r; break; }
+      // 多卡日期重叠时，优先选「渠道名精确匹配」的卡：
+      // 精确匹配(score3) > 去后缀匹配(score2) > 归一/子串(score1)。
+      // 不能简单「第一个命中就 break」——否则旧 -AMZ 卡会抢走 -CHC 账单。
+      if (r) {
+        const s = r.matchScore || 0;
+        if (s > bestScore) { card = c; rate = r; bestScore = s; }
+        if (s >= 3) break;
+      }
     }
     // 所有匹配失败的行也要保留进结果表（不静默剔除），方便核对缺漏 & 导出
     const fail = (status, cardName) => {
